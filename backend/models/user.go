@@ -8,5 +8,6 @@ type User struct {
 	Nama      string `gorm:"not null"`
 	Username  string `gorm:"uniqueIndex;not null"`
 	Password  string `gorm:"not null"`
+	Balance   int64  `gorm:"not null;default:1000"` // saldo koin virtual
 	CreatedAt time.Time
 }

@@ -31,9 +31,49 @@ message GetProfileResponse {
     string username = 3;
 }
 
+// ===== Tahap 3: taruhan (coin flip) =====
+
+message PlaceBetRequest {
+    string game = 1;   // nama game, mis. "coinflip"
+    string choice = 2; // pilihan pemain, mis. "gambar" / "angka"
+    int64 amount = 3;  // nominal taruhan
+}
+
+message PlaceBetResponse {
+    string result = 1; // "menang" atau "kalah"
+    int64 payout = 2;  // selisih saldo (positif = menang, negatif = kalah)
+    int64 balance = 3; // saldo setelah taruhan
+}
+
+message GetBalanceRequest {}
+
+message GetBalanceResponse {
+    int64 balance = 1;
+}
+
+message Bet {
+    uint32 id = 1;
+    uint32 user_id = 2;
+    string game = 3;
+    string choice = 4;
+    int64 amount = 5;
+    string result = 6;
+    int64 payout = 7;
+    int64 balance_after = 8;
+    string created_at = 9; // RFC3339
+}
+
+message GetHistoryRequest {}
+
+message GetHistoryResponse {
+    repeated Bet bets = 1;
+}
 
 service UserService {
     rpc Login(LoginRequest) returns (LoginResponse);
     rpc Register(RegisterRequest) returns (RegisterResponse);
     rpc GetProfile(GetProfileRequest) returns (GetProfileResponse);
+    rpc PlaceBet(PlaceBetRequest) returns (PlaceBetResponse);
+    rpc GetBalance(GetBalanceRequest) returns (GetBalanceResponse);
+    rpc GetHistory(GetHistoryRequest) returns (GetHistoryResponse);
 }

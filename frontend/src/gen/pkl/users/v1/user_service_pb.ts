@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file pkl/users/v1/user_service.proto.
  */
 export const file_pkl_users_v1_user_service: GenFile = /*@__PURE__*/
-  fileDesc("Ch9wa2wvdXNlcnMvdjEvdXNlcl9zZXJ2aWNlLnByb3RvEgxwa2wudXNlcnMudjEiMgoMTG9naW5SZXF1ZXN0EhAKCHVzZXJuYW1lGAEgASgJEhAKCHBhc3N3b3JkGAIgASgJIh4KDUxvZ2luUmVzcG9uc2USDQoFdG9rZW4YASABKAkiQwoPUmVnaXN0ZXJSZXF1ZXN0EgwKBG5hbWEYASABKAkSEAoIdXNlcm5hbWUYAiABKAkSEAoIcGFzc3dvcmQYAyABKAkiMgoQUmVnaXN0ZXJSZXNwb25zZRIMCgRuYW1hGAEgASgJEhAKCHVzZXJuYW1lGAIgASgJIhMKEUdldFByb2ZpbGVSZXF1ZXN0IkUKEkdldFByb2ZpbGVSZXNwb25zZRIPCgd1c2VyX2lkGAEgASgNEgwKBG5hbWEYAiABKAkSEAoIdXNlcm5hbWUYAyABKAky6wEKC1VzZXJTZXJ2aWNlEkAKBUxvZ2luEhoucGtsLnVzZXJzLnYxLkxvZ2luUmVxdWVzdBobLnBrbC51c2Vycy52MS5Mb2dpblJlc3BvbnNlEkkKCFJlZ2lzdGVyEh0ucGtsLnVzZXJzLnYxLlJlZ2lzdGVyUmVxdWVzdBoeLnBrbC51c2Vycy52MS5SZWdpc3RlclJlc3BvbnNlEk8KCkdldFByb2ZpbGUSHy5wa2wudXNlcnMudjEuR2V0UHJvZmlsZVJlcXVlc3QaIC5wa2wudXNlcnMudjEuR2V0UHJvZmlsZVJlc3BvbnNlQiZaJHBrbC9iYWNrZW5kL2dlbi9wa2wvdXNlcnMvdjE7dXNlcnN2MWIGcHJvdG8z");
+  fileDesc("Ch9wa2wvdXNlcnMvdjEvdXNlcl9zZXJ2aWNlLnByb3RvEgxwa2wudXNlcnMudjEiMgoMTG9naW5SZXF1ZXN0EhAKCHVzZXJuYW1lGAEgASgJEhAKCHBhc3N3b3JkGAIgASgJIh4KDUxvZ2luUmVzcG9uc2USDQoFdG9rZW4YASABKAkiQwoPUmVnaXN0ZXJSZXF1ZXN0EgwKBG5hbWEYASABKAkSEAoIdXNlcm5hbWUYAiABKAkSEAoIcGFzc3dvcmQYAyABKAkiMgoQUmVnaXN0ZXJSZXNwb25zZRIMCgRuYW1hGAEgASgJEhAKCHVzZXJuYW1lGAIgASgJIhMKEUdldFByb2ZpbGVSZXF1ZXN0IkUKEkdldFByb2ZpbGVSZXNwb25zZRIPCgd1c2VyX2lkGAEgASgNEgwKBG5hbWEYAiABKAkSEAoIdXNlcm5hbWUYAyABKAkiPwoPUGxhY2VCZXRSZXF1ZXN0EgwKBGdhbWUYASABKAkSDgoGY2hvaWNlGAIgASgJEg4KBmFtb3VudBgDIAEoAyJDChBQbGFjZUJldFJlc3BvbnNlEg4KBnJlc3VsdBgBIAEoCRIOCgZwYXlvdXQYAiABKAMSDwoHYmFsYW5jZRgDIAEoAyITChFHZXRCYWxhbmNlUmVxdWVzdCIlChJHZXRCYWxhbmNlUmVzcG9uc2USDwoHYmFsYW5jZRgBIAEoAyKbAQoDQmV0EgoKAmlkGAEgASgNEg8KB3VzZXJfaWQYAiABKA0SDAoEZ2FtZRgDIAEoCRIOCgZjaG9pY2UYBCABKAkSDgoGYW1vdW50GAUgASgDEg4KBnJlc3VsdBgGIAEoCRIOCgZwYXlvdXQYByABKAMSFQoNYmFsYW5jZV9hZnRlchgIIAEoAxISCgpjcmVhdGVkX2F0GAkgASgJIhMKEUdldEhpc3RvcnlSZXF1ZXN0IjUKEkdldEhpc3RvcnlSZXNwb25zZRIfCgRiZXRzGAEgAygLMhEucGtsLnVzZXJzLnYxLkJldDLYAwoLVXNlclNlcnZpY2USQAoFTG9naW4SGi5wa2wudXNlcnMudjEuTG9naW5SZXF1ZXN0GhsucGtsLnVzZXJzLnYxLkxvZ2luUmVzcG9uc2USSQoIUmVnaXN0ZXISHS5wa2wudXNlcnMudjEuUmVnaXN0ZXJSZXF1ZXN0Gh4ucGtsLnVzZXJzLnYxLlJlZ2lzdGVyUmVzcG9uc2USTwoKR2V0UHJvZmlsZRIfLnBrbC51c2Vycy52MS5HZXRQcm9maWxlUmVxdWVzdBogLnBrbC51c2Vycy52MS5HZXRQcm9maWxlUmVzcG9uc2USSQoIUGxhY2VCZXQSHS5wa2wudXNlcnMudjEuUGxhY2VCZXRSZXF1ZXN0Gh4ucGtsLnVzZXJzLnYxLlBsYWNlQmV0UmVzcG9uc2USTwoKR2V0QmFsYW5jZRIfLnBrbC51c2Vycy52MS5HZXRCYWxhbmNlUmVxdWVzdBogLnBrbC51c2Vycy52MS5HZXRCYWxhbmNlUmVzcG9uc2USTwoKR2V0SGlzdG9yeRIfLnBrbC51c2Vycy52MS5HZXRIaXN0b3J5UmVxdWVzdBogLnBrbC51c2Vycy52MS5HZXRIaXN0b3J5UmVzcG9uc2VCJlokcGtsL2JhY2tlbmQvZ2VuL3BrbC91c2Vycy92MTt1c2Vyc3YxYgZwcm90bzM");
 
 /**
  * @generated from message pkl.users.v1.LoginRequest
@@ -141,6 +141,191 @@ export const GetProfileResponseSchema: GenMessage<GetProfileResponse> = /*@__PUR
   messageDesc(file_pkl_users_v1_user_service, 5);
 
 /**
+ * @generated from message pkl.users.v1.PlaceBetRequest
+ */
+export type PlaceBetRequest = Message<"pkl.users.v1.PlaceBetRequest"> & {
+  /**
+   * nama game, mis. "coinflip"
+   *
+   * @generated from field: string game = 1;
+   */
+  game: string;
+
+  /**
+   * pilihan pemain, mis. "gambar" / "angka"
+   *
+   * @generated from field: string choice = 2;
+   */
+  choice: string;
+
+  /**
+   * nominal taruhan
+   *
+   * @generated from field: int64 amount = 3;
+   */
+  amount: bigint;
+};
+
+/**
+ * Describes the message pkl.users.v1.PlaceBetRequest.
+ * Use `create(PlaceBetRequestSchema)` to create a new message.
+ */
+export const PlaceBetRequestSchema: GenMessage<PlaceBetRequest> = /*@__PURE__*/
+  messageDesc(file_pkl_users_v1_user_service, 6);
+
+/**
+ * @generated from message pkl.users.v1.PlaceBetResponse
+ */
+export type PlaceBetResponse = Message<"pkl.users.v1.PlaceBetResponse"> & {
+  /**
+   * "menang" atau "kalah"
+   *
+   * @generated from field: string result = 1;
+   */
+  result: string;
+
+  /**
+   * selisih saldo (positif = menang, negatif = kalah)
+   *
+   * @generated from field: int64 payout = 2;
+   */
+  payout: bigint;
+
+  /**
+   * saldo setelah taruhan
+   *
+   * @generated from field: int64 balance = 3;
+   */
+  balance: bigint;
+};
+
+/**
+ * Describes the message pkl.users.v1.PlaceBetResponse.
+ * Use `create(PlaceBetResponseSchema)` to create a new message.
+ */
+export const PlaceBetResponseSchema: GenMessage<PlaceBetResponse> = /*@__PURE__*/
+  messageDesc(file_pkl_users_v1_user_service, 7);
+
+/**
+ * @generated from message pkl.users.v1.GetBalanceRequest
+ */
+export type GetBalanceRequest = Message<"pkl.users.v1.GetBalanceRequest"> & {
+};
+
+/**
+ * Describes the message pkl.users.v1.GetBalanceRequest.
+ * Use `create(GetBalanceRequestSchema)` to create a new message.
+ */
+export const GetBalanceRequestSchema: GenMessage<GetBalanceRequest> = /*@__PURE__*/
+  messageDesc(file_pkl_users_v1_user_service, 8);
+
+/**
+ * @generated from message pkl.users.v1.GetBalanceResponse
+ */
+export type GetBalanceResponse = Message<"pkl.users.v1.GetBalanceResponse"> & {
+  /**
+   * @generated from field: int64 balance = 1;
+   */
+  balance: bigint;
+};
+
+/**
+ * Describes the message pkl.users.v1.GetBalanceResponse.
+ * Use `create(GetBalanceResponseSchema)` to create a new message.
+ */
+export const GetBalanceResponseSchema: GenMessage<GetBalanceResponse> = /*@__PURE__*/
+  messageDesc(file_pkl_users_v1_user_service, 9);
+
+/**
+ * @generated from message pkl.users.v1.Bet
+ */
+export type Bet = Message<"pkl.users.v1.Bet"> & {
+  /**
+   * @generated from field: uint32 id = 1;
+   */
+  id: number;
+
+  /**
+   * @generated from field: uint32 user_id = 2;
+   */
+  userId: number;
+
+  /**
+   * @generated from field: string game = 3;
+   */
+  game: string;
+
+  /**
+   * @generated from field: string choice = 4;
+   */
+  choice: string;
+
+  /**
+   * @generated from field: int64 amount = 5;
+   */
+  amount: bigint;
+
+  /**
+   * @generated from field: string result = 6;
+   */
+  result: string;
+
+  /**
+   * @generated from field: int64 payout = 7;
+   */
+  payout: bigint;
+
+  /**
+   * @generated from field: int64 balance_after = 8;
+   */
+  balanceAfter: bigint;
+
+  /**
+   * RFC3339
+   *
+   * @generated from field: string created_at = 9;
+   */
+  createdAt: string;
+};
+
+/**
+ * Describes the message pkl.users.v1.Bet.
+ * Use `create(BetSchema)` to create a new message.
+ */
+export const BetSchema: GenMessage<Bet> = /*@__PURE__*/
+  messageDesc(file_pkl_users_v1_user_service, 10);
+
+/**
+ * @generated from message pkl.users.v1.GetHistoryRequest
+ */
+export type GetHistoryRequest = Message<"pkl.users.v1.GetHistoryRequest"> & {
+};
+
+/**
+ * Describes the message pkl.users.v1.GetHistoryRequest.
+ * Use `create(GetHistoryRequestSchema)` to create a new message.
+ */
+export const GetHistoryRequestSchema: GenMessage<GetHistoryRequest> = /*@__PURE__*/
+  messageDesc(file_pkl_users_v1_user_service, 11);
+
+/**
+ * @generated from message pkl.users.v1.GetHistoryResponse
+ */
+export type GetHistoryResponse = Message<"pkl.users.v1.GetHistoryResponse"> & {
+  /**
+   * @generated from field: repeated pkl.users.v1.Bet bets = 1;
+   */
+  bets: Bet[];
+};
+
+/**
+ * Describes the message pkl.users.v1.GetHistoryResponse.
+ * Use `create(GetHistoryResponseSchema)` to create a new message.
+ */
+export const GetHistoryResponseSchema: GenMessage<GetHistoryResponse> = /*@__PURE__*/
+  messageDesc(file_pkl_users_v1_user_service, 12);
+
+/**
  * @generated from service pkl.users.v1.UserService
  */
 export const UserService: GenService<{
@@ -167,6 +352,30 @@ export const UserService: GenService<{
     methodKind: "unary";
     input: typeof GetProfileRequestSchema;
     output: typeof GetProfileResponseSchema;
+  },
+  /**
+   * @generated from rpc pkl.users.v1.UserService.PlaceBet
+   */
+  placeBet: {
+    methodKind: "unary";
+    input: typeof PlaceBetRequestSchema;
+    output: typeof PlaceBetResponseSchema;
+  },
+  /**
+   * @generated from rpc pkl.users.v1.UserService.GetBalance
+   */
+  getBalance: {
+    methodKind: "unary";
+    input: typeof GetBalanceRequestSchema;
+    output: typeof GetBalanceResponseSchema;
+  },
+  /**
+   * @generated from rpc pkl.users.v1.UserService.GetHistory
+   */
+  getHistory: {
+    methodKind: "unary";
+    input: typeof GetHistoryRequestSchema;
+    output: typeof GetHistoryResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_pkl_users_v1_user_service, 0);

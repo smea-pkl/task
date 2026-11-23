@@ -17,9 +17,11 @@ function NavigationBar() {
           <Button size="sm" variant="ghost">
             Catur
           </Button>
-          <Button size="sm" variant="ghost">
-            Judol
-          </Button>
+          <Link to="/judol">
+            <Button size="sm" variant="ghost">
+              Judol
+            </Button>
+          </Link>
 
           {isLogin ? (
             <Link to="/profile">

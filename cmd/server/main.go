@@ -5,10 +5,12 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"math/rand/v2"
 	"net"
 	"net/http"
 	"os"
 	"strings"
+	"time"
 
 	"pkl/backend/database"
 	usersv1 "pkl/backend/gen/pkl/users/v1"
@@ -54,6 +56,7 @@ func (s *UserServer) Register(ctx context.Context, req *usersv1.RegisterRequest)
 		Nama:     req.Nama,
 		Username: req.Username,
 		Password: req.Password,
+		Balance:  1000, // saldo awal koin virtual
 	}
 	if err := s.db.Create(&user).Error; err != nil {
 		return nil, status.Errorf(codes.Internal, "gagal menyimpan pengguna: %v", err)
@@ -84,6 +87,115 @@ func (s *UserServer) GetProfile(ctx context.Context, req *usersv1.GetProfileRequ
 		Nama:     user.Nama,
 		Username: user.Username,
 	}, nil
+}
+
+// claimsFromContext mengambil claims JWT yang sudah divalidasi interceptor.
+func claimsFromContext(ctx context.Context) (*Claims, error) {
+	claims, ok := ctx.Value(claimsKey{}).(*Claims)
+	if !ok || claims == nil {
+		return nil, status.Errorf(codes.Unauthenticated, "token tidak valid")
+	}
+	return claims, nil
+}
+
+// PlaceBet memproses taruhan coin flip.
+// Aturan: menang -> saldo bertambah 2x nominal taruhan;
+// kalah -> saldo berkurang 1x nominal taruhan.
+func (s *UserServer) PlaceBet(ctx context.Context, req *usersv1.PlaceBetRequest) (*usersv1.PlaceBetResponse, error) {
+	claims, err := claimsFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	amount := req.Amount
+	if amount <= 0 {
+		return nil, status.Errorf(codes.InvalidArgument, "nominal taruhan harus lebih dari 0")
+	}
+
+	var user models.User
+	if err := s.db.First(&user, claims.UserID).Error; err != nil {
+		return nil, status.Errorf(codes.NotFound, "user tidak ditemukan")
+	}
+	if user.Balance < amount {
+		return nil, status.Errorf(codes.FailedPrecondition, "saldo tidak cukup")
+	}
+
+	win := rand.IntN(2) == 0
+
+	result := "kalah"
+	var payout int64 = -amount
+	if win {
+		result = "menang"
+		payout = 2 * amount
+	}
+
+	user.Balance += payout
+	if err := s.db.Save(&user).Error; err != nil {
+		return nil, status.Errorf(codes.Internal, "gagal memperbarui saldo: %v", err)
+	}
+
+	bet := models.Bet{
+		UserID:       user.ID,
+		Game:         req.Game,
+		Choice:       req.Choice,
+		Amount:       amount,
+		Result:       result,
+		Payout:       payout,
+		BalanceAfter: user.Balance,
+	}
+	if err := s.db.Create(&bet).Error; err != nil {
+		return nil, status.Errorf(codes.Internal, "gagal menyimpan riwayat taruhan: %v", err)
+	}
+
+	return &usersv1.PlaceBetResponse{
+		Result:  result,
+		Payout:  payout,
+		Balance: user.Balance,
+	}, nil
+}
+
+// GetBalance mengembalikan saldo milik user pada token.
+func (s *UserServer) GetBalance(ctx context.Context, req *usersv1.GetBalanceRequest) (*usersv1.GetBalanceResponse, error) {
+	claims, err := claimsFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	var user models.User
+	if err := s.db.First(&user, claims.UserID).Error; err != nil {
+		return nil, status.Errorf(codes.NotFound, "user tidak ditemukan")
+	}
+
+	return &usersv1.GetBalanceResponse{Balance: user.Balance}, nil
+}
+
+// GetHistory mengembalikan riwayat taruhan user (terbaru lebih dulu).
+func (s *UserServer) GetHistory(ctx context.Context, req *usersv1.GetHistoryRequest) (*usersv1.GetHistoryResponse, error) {
+	claims, err := claimsFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	var bets []models.Bet
+	if err := s.db.Where("user_id = ?", claims.UserID).Order("created_at DESC").Find(&bets).Error; err != nil {
+		return nil, status.Errorf(codes.Internal, "gagal memuat riwayat: %v", err)
+	}
+
+	resp := &usersv1.GetHistoryResponse{}
+	for _, b := range bets {
+		resp.Bets = append(resp.Bets, &usersv1.Bet{
+			Id:           uint32(b.ID),
+			UserId:       uint32(b.UserID),
+			Game:         b.Game,
+			Choice:       b.Choice,
+			Amount:       b.Amount,
+			Result:       b.Result,
+			Payout:       b.Payout,
+			BalanceAfter: b.BalanceAfter,
+			CreatedAt:    b.CreatedAt.Format(time.RFC3339),
+		})
+	}
+	return resp, nil
 }
 
 // loadDotEnv membaca file .env (jika ada) dan mengisi environment variable

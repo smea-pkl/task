@@ -39,6 +39,12 @@ const (
 	UserServiceRegisterProcedure = "/pkl.users.v1.UserService/Register"
 	// UserServiceGetProfileProcedure is the fully-qualified name of the UserService's GetProfile RPC.
 	UserServiceGetProfileProcedure = "/pkl.users.v1.UserService/GetProfile"
+	// UserServicePlaceBetProcedure is the fully-qualified name of the UserService's PlaceBet RPC.
+	UserServicePlaceBetProcedure = "/pkl.users.v1.UserService/PlaceBet"
+	// UserServiceGetBalanceProcedure is the fully-qualified name of the UserService's GetBalance RPC.
+	UserServiceGetBalanceProcedure = "/pkl.users.v1.UserService/GetBalance"
+	// UserServiceGetHistoryProcedure is the fully-qualified name of the UserService's GetHistory RPC.
+	UserServiceGetHistoryProcedure = "/pkl.users.v1.UserService/GetHistory"
 )
 
 // UserServiceClient is a client for the pkl.users.v1.UserService service.
@@ -46,6 +52,9 @@ type UserServiceClient interface {
 	Login(context.Context, *connect.Request[v1.LoginRequest]) (*connect.Response[v1.LoginResponse], error)
 	Register(context.Context, *connect.Request[v1.RegisterRequest]) (*connect.Response[v1.RegisterResponse], error)
 	GetProfile(context.Context, *connect.Request[v1.GetProfileRequest]) (*connect.Response[v1.GetProfileResponse], error)
+	PlaceBet(context.Context, *connect.Request[v1.PlaceBetRequest]) (*connect.Response[v1.PlaceBetResponse], error)
+	GetBalance(context.Context, *connect.Request[v1.GetBalanceRequest]) (*connect.Response[v1.GetBalanceResponse], error)
+	GetHistory(context.Context, *connect.Request[v1.GetHistoryRequest]) (*connect.Response[v1.GetHistoryResponse], error)
 }
 
 // NewUserServiceClient constructs a client for the pkl.users.v1.UserService service. By default, it
@@ -77,6 +86,24 @@ func NewUserServiceClient(httpClient connect.HTTPClient, baseURL string, opts ..
 			connect.WithSchema(userServiceMethods.ByName("GetProfile")),
 			connect.WithClientOptions(opts...),
 		),
+		placeBet: connect.NewClient[v1.PlaceBetRequest, v1.PlaceBetResponse](
+			httpClient,
+			baseURL+UserServicePlaceBetProcedure,
+			connect.WithSchema(userServiceMethods.ByName("PlaceBet")),
+			connect.WithClientOptions(opts...),
+		),
+		getBalance: connect.NewClient[v1.GetBalanceRequest, v1.GetBalanceResponse](
+			httpClient,
+			baseURL+UserServiceGetBalanceProcedure,
+			connect.WithSchema(userServiceMethods.ByName("GetBalance")),
+			connect.WithClientOptions(opts...),
+		),
+		getHistory: connect.NewClient[v1.GetHistoryRequest, v1.GetHistoryResponse](
+			httpClient,
+			baseURL+UserServiceGetHistoryProcedure,
+			connect.WithSchema(userServiceMethods.ByName("GetHistory")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -85,6 +112,9 @@ type userServiceClient struct {
 	login      *connect.Client[v1.LoginRequest, v1.LoginResponse]
 	register   *connect.Client[v1.RegisterRequest, v1.RegisterResponse]
 	getProfile *connect.Client[v1.GetProfileRequest, v1.GetProfileResponse]
+	placeBet   *connect.Client[v1.PlaceBetRequest, v1.PlaceBetResponse]
+	getBalance *connect.Client[v1.GetBalanceRequest, v1.GetBalanceResponse]
+	getHistory *connect.Client[v1.GetHistoryRequest, v1.GetHistoryResponse]
 }
 
 // Login calls pkl.users.v1.UserService.Login.
@@ -102,11 +132,29 @@ func (c *userServiceClient) GetProfile(ctx context.Context, req *connect.Request
 	return c.getProfile.CallUnary(ctx, req)
 }
 
+// PlaceBet calls pkl.users.v1.UserService.PlaceBet.
+func (c *userServiceClient) PlaceBet(ctx context.Context, req *connect.Request[v1.PlaceBetRequest]) (*connect.Response[v1.PlaceBetResponse], error) {
+	return c.placeBet.CallUnary(ctx, req)
+}
+
+// GetBalance calls pkl.users.v1.UserService.GetBalance.
+func (c *userServiceClient) GetBalance(ctx context.Context, req *connect.Request[v1.GetBalanceRequest]) (*connect.Response[v1.GetBalanceResponse], error) {
+	return c.getBalance.CallUnary(ctx, req)
+}
+
+// GetHistory calls pkl.users.v1.UserService.GetHistory.
+func (c *userServiceClient) GetHistory(ctx context.Context, req *connect.Request[v1.GetHistoryRequest]) (*connect.Response[v1.GetHistoryResponse], error) {
+	return c.getHistory.CallUnary(ctx, req)
+}
+
 // UserServiceHandler is an implementation of the pkl.users.v1.UserService service.
 type UserServiceHandler interface {
 	Login(context.Context, *connect.Request[v1.LoginRequest]) (*connect.Response[v1.LoginResponse], error)
 	Register(context.Context, *connect.Request[v1.RegisterRequest]) (*connect.Response[v1.RegisterResponse], error)
 	GetProfile(context.Context, *connect.Request[v1.GetProfileRequest]) (*connect.Response[v1.GetProfileResponse], error)
+	PlaceBet(context.Context, *connect.Request[v1.PlaceBetRequest]) (*connect.Response[v1.PlaceBetResponse], error)
+	GetBalance(context.Context, *connect.Request[v1.GetBalanceRequest]) (*connect.Response[v1.GetBalanceResponse], error)
+	GetHistory(context.Context, *connect.Request[v1.GetHistoryRequest]) (*connect.Response[v1.GetHistoryResponse], error)
 }
 
 // NewUserServiceHandler builds an HTTP handler from the service implementation. It returns the path
@@ -134,6 +182,24 @@ func NewUserServiceHandler(svc UserServiceHandler, opts ...connect.HandlerOption
 		connect.WithSchema(userServiceMethods.ByName("GetProfile")),
 		connect.WithHandlerOptions(opts...),
 	)
+	userServicePlaceBetHandler := connect.NewUnaryHandler(
+		UserServicePlaceBetProcedure,
+		svc.PlaceBet,
+		connect.WithSchema(userServiceMethods.ByName("PlaceBet")),
+		connect.WithHandlerOptions(opts...),
+	)
+	userServiceGetBalanceHandler := connect.NewUnaryHandler(
+		UserServiceGetBalanceProcedure,
+		svc.GetBalance,
+		connect.WithSchema(userServiceMethods.ByName("GetBalance")),
+		connect.WithHandlerOptions(opts...),
+	)
+	userServiceGetHistoryHandler := connect.NewUnaryHandler(
+		UserServiceGetHistoryProcedure,
+		svc.GetHistory,
+		connect.WithSchema(userServiceMethods.ByName("GetHistory")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/pkl.users.v1.UserService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case UserServiceLoginProcedure:
@@ -142,6 +208,12 @@ func NewUserServiceHandler(svc UserServiceHandler, opts ...connect.HandlerOption
 			userServiceRegisterHandler.ServeHTTP(w, r)
 		case UserServiceGetProfileProcedure:
 			userServiceGetProfileHandler.ServeHTTP(w, r)
+		case UserServicePlaceBetProcedure:
+			userServicePlaceBetHandler.ServeHTTP(w, r)
+		case UserServiceGetBalanceProcedure:
+			userServiceGetBalanceHandler.ServeHTTP(w, r)
+		case UserServiceGetHistoryProcedure:
+			userServiceGetHistoryHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -161,4 +233,16 @@ func (UnimplementedUserServiceHandler) Register(context.Context, *connect.Reques
 
 func (UnimplementedUserServiceHandler) GetProfile(context.Context, *connect.Request[v1.GetProfileRequest]) (*connect.Response[v1.GetProfileResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("pkl.users.v1.UserService.GetProfile is not implemented"))
+}
+
+func (UnimplementedUserServiceHandler) PlaceBet(context.Context, *connect.Request[v1.PlaceBetRequest]) (*connect.Response[v1.PlaceBetResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("pkl.users.v1.UserService.PlaceBet is not implemented"))
+}
+
+func (UnimplementedUserServiceHandler) GetBalance(context.Context, *connect.Request[v1.GetBalanceRequest]) (*connect.Response[v1.GetBalanceResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("pkl.users.v1.UserService.GetBalance is not implemented"))
+}
+
+func (UnimplementedUserServiceHandler) GetHistory(context.Context, *connect.Request[v1.GetHistoryRequest]) (*connect.Response[v1.GetHistoryResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("pkl.users.v1.UserService.GetHistory is not implemented"))
 }

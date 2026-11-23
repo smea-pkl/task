@@ -18,10 +18,12 @@ export const loggingInterceptor: Interceptor = (next) => async (req) => {
 
 /**
  * Auth interceptor:
- * otomatis menyertakan Bearer token ke header Authorization bila ada di localStorage.
+ * otomatis menyertakan Bearer token ke header Authorization bila ada
+ * di localStorage (remember me) atau sessionStorage (tanpa remember me).
  */
 export const authInterceptor: Interceptor = (next) => async (req) => {
-  const token = localStorage.getItem("pkl_token");
+  const token =
+    localStorage.getItem("pkl_token") || sessionStorage.getItem("pkl_token");
   if (token) {
     req.header.set("Authorization", `Bearer ${token}`);
   }

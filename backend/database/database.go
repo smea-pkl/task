@@ -13,7 +13,7 @@ func Init(file string) (*gorm.DB, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := db.AutoMigrate(&models.User{}); err != nil {
+	if err := db.AutoMigrate(&models.User{}, &models.Bet{}); err != nil {
 		return nil, err
 	}
 	return db, nil

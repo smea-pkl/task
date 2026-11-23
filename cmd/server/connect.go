@@ -39,7 +39,7 @@ func withCORS(h http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Access-Control-Allow-Origin", "*")
 		w.Header().Set("Access-Control-Allow-Methods", "POST, GET, OPTIONS")
-		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Connect-Protocol-Version, Connect-Timeout-Ms, Grpc-Timeout, X-Grpc-Web, X-User-Agent")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Connect-Protocol-Version, Connect-Timeout-Ms, Grpc-Timeout, X-Grpc-Web, X-User-Agent, Authorization")
 		if r.Method == http.MethodOptions {
 			w.WriteHeader(http.StatusNoContent)
 			return
@@ -86,6 +86,30 @@ func (s *connectServer) GetProfile(ctx context.Context, req *connect.Request[use
 		return nil, err
 	}
 	return connect.NewResponse[usersv1.GetProfileResponse](resp), nil
+}
+
+func (s *connectServer) PlaceBet(ctx context.Context, req *connect.Request[usersv1.PlaceBetRequest]) (*connect.Response[usersv1.PlaceBetResponse], error) {
+	resp, err := s.UserServer.PlaceBet(ctx, req.Msg)
+	if err != nil {
+		return nil, err
+	}
+	return connect.NewResponse[usersv1.PlaceBetResponse](resp), nil
+}
+
+func (s *connectServer) GetBalance(ctx context.Context, req *connect.Request[usersv1.GetBalanceRequest]) (*connect.Response[usersv1.GetBalanceResponse], error) {
+	resp, err := s.UserServer.GetBalance(ctx, req.Msg)
+	if err != nil {
+		return nil, err
+	}
+	return connect.NewResponse[usersv1.GetBalanceResponse](resp), nil
+}
+
+func (s *connectServer) GetHistory(ctx context.Context, req *connect.Request[usersv1.GetHistoryRequest]) (*connect.Response[usersv1.GetHistoryResponse], error) {
+	resp, err := s.UserServer.GetHistory(ctx, req.Msg)
+	if err != nil {
+		return nil, err
+	}
+	return connect.NewResponse[usersv1.GetHistoryResponse](resp), nil
 }
 
 // startConnectServer mendengarkan HTTP di addr dan melayani RPC pkl.users.v1.UserService.
