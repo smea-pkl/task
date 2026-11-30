@@ -41,50 +41,59 @@ export default function Judol() {
   const token =
     localStorage.getItem("pkl_token") || sessionStorage.getItem("pkl_token");
 
+  // Ambil saldo + riwayat sekaligus (dipakai saat muat awal & setelah taruhan).
+  const fetchData = async () => {
+    const [bal, h] = await Promise.all([
+      userClient.getBalance({}),
+      userClient.getHistory({}),
+    ]);
+    return {
+      balance: Number(bal.balance),
+      bets: h.bets.map((b) => ({
+        id: Number(b.id),
+        game: b.game,
+        choice: b.choice,
+        amount: Number(b.amount),
+        result: b.result,
+        payout: Number(b.payout),
+        balanceAfter: Number(b.balanceAfter),
+        createdAt: b.createdAt,
+      })),
+    };
+  };
+
+  // Muat data awal. setState sengaja di dalam callback .then, bukan di body effect.
   useEffect(() => {
     if (!token) {
       navigate("/login");
+      return;
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const refresh = async () => {
-    try {
-      const bal = await userClient.getBalance({});
-      setBalance(Number(bal.balance));
-      const h = await userClient.getHistory({});
-      setHistory(
-        h.bets.map((b) => ({
-          id: Number(b.id),
-          game: b.game,
-          choice: b.choice,
-          amount: Number(b.amount),
-          result: b.result,
-          payout: Number(b.payout),
-          balanceAfter: Number(b.balanceAfter),
-          createdAt: b.createdAt,
-        })),
-      );
-    } catch (e) {
-      toaster.create({
-        title: "Gagal memuat data",
-        description: errMessage(e),
-        type: "error",
+    let cancelled = false;
+    fetchData()
+      .then((d) => {
+        if (cancelled) return;
+        setBalance(d.balance);
+        setHistory(d.bets);
+      })
+      .catch((e) => {
+        if (cancelled) return;
+        toaster.create({
+          title: "Gagal memuat data",
+          description: errMessage(e),
+          type: "error",
+        });
       });
-    }
-  };
-
-  useEffect(() => {
-    if (token) void refresh();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [navigate, token]);
 
   const placeBet = async () => {
     const nominal = Number(amount);
-    if (!Number.isFinite(nominal) || nominal <= 0) {
+    if (!Number.isFinite(nominal) || nominal < 10) {
       toaster.create({
         title: "Taruhan tidak valid",
-        description: "Nominal taruhan harus lebih dari 0.",
+        description: "Minimal taruhan 10 poin.",
         type: "error",
       });
       return;
@@ -102,11 +111,16 @@ export default function Judol() {
         title: res.result === "menang" ? "Menang 🎉" : "Kalah",
         description:
           res.result === "menang"
-            ? `Kamu dapat 2x lipat: +${Number(res.payout)}`
+            ? `Kamu dapat 1.9x lipat: +${Number(res.payout)}`
             : `Kamu kehilangan ${-Number(res.payout)}`,
         type: res.result === "menang" ? "success" : "error",
       });
-      await refresh();
+      fetchData()
+        .then((d) => {
+          setBalance(d.balance);
+          setHistory(d.bets);
+        })
+        .catch(() => {});
     } catch (e) {
       toaster.create({
         title: "Taruhan gagal",
@@ -125,7 +139,8 @@ export default function Judol() {
           <Card.Header>
             <Card.Title>Judol — Coin Flip</Card.Title>
             <Card.Description>
-              Pilih gambar atau angka. Menang dapat 2x lipat dari taruhan.
+              Pilih gambar atau angka. Menang dapat 1.9x lipat dari taruhan.
+              Minimal taruhan 10 poin.
             </Card.Description>
           </Card.Header>
           <Card.Body>
@@ -155,12 +170,26 @@ export default function Judol() {
 
               <Field.Root>
                 <Field.Label>Nominal Taruhan</Field.Label>
-                <Input
-                  type="number"
-                  min={1}
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
-                />
+                <Stack gap="2">
+                  <Input
+                    type="number"
+                    min={10}
+                    value={amount}
+                    onChange={(e) => setAmount(e.target.value)}
+                  />
+                  <HStack gap="2">
+                    {[100, 300, 500, 1000].map((v) => (
+                      <Button
+                        key={v}
+                        size="sm"
+                        variant={Number(amount) === v ? "solid" : "outline"}
+                        onClick={() => setAmount(String(v))}
+                      >
+                        {v}
+                      </Button>
+                    ))}
+                  </HStack>
+                </Stack>
               </Field.Root>
 
               <Button

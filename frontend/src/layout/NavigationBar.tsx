@@ -14,9 +14,6 @@ function NavigationBar() {
             <Button size="sm">Home</Button>
           </Link>
 
-          <Button size="sm" variant="ghost">
-            Catur
-          </Button>
           <Link to="/judol">
             <Button size="sm" variant="ghost">
               Judol

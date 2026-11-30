@@ -10,7 +10,24 @@ import (
 	usersv1connect "pkl/backend/gen/pkl/users/v1/usersv1connect"
 
 	"connectrpc.com/connect"
+	"google.golang.org/grpc/status"
 )
+
+// toConnectError mengubah error berstatus gRPC (dari UserServer) menjadi
+// Connect error, agar frontend menerima kode dan pesan yang bersih.
+func toConnectError(err error) error {
+	if err == nil {
+		return nil
+	}
+	var connectErr *connect.Error
+	if errors.As(err, &connectErr) {
+		return err
+	}
+	if s, ok := status.FromError(err); ok {
+		return connect.NewError(connect.Code(s.Code()), errors.New(s.Message()))
+	}
+	return connect.NewError(connect.CodeUnknown, err)
+}
 
 // connectServer mengimplementasikan usersv1connect.UserServiceHandler
 // menggunakan method gRPC yang sudah ada di UserServer.
@@ -21,7 +38,7 @@ type connectServer struct {
 func (s *connectServer) Login(ctx context.Context, req *connect.Request[usersv1.LoginRequest]) (*connect.Response[usersv1.LoginResponse], error) {
 	resp, err := s.UserServer.Login(ctx, req.Msg)
 	if err != nil {
-		return nil, err
+		return nil, toConnectError(err)
 	}
 	return connect.NewResponse[usersv1.LoginResponse](resp), nil
 }
@@ -29,7 +46,7 @@ func (s *connectServer) Login(ctx context.Context, req *connect.Request[usersv1.
 func (s *connectServer) Register(ctx context.Context, req *connect.Request[usersv1.RegisterRequest]) (*connect.Response[usersv1.RegisterResponse], error) {
 	resp, err := s.UserServer.Register(ctx, req.Msg)
 	if err != nil {
-		return nil, err
+		return nil, toConnectError(err)
 	}
 	return connect.NewResponse[usersv1.RegisterResponse](resp), nil
 }
@@ -83,7 +100,7 @@ func authInterceptor(cfg Config) connect.UnaryInterceptorFunc {
 func (s *connectServer) GetProfile(ctx context.Context, req *connect.Request[usersv1.GetProfileRequest]) (*connect.Response[usersv1.GetProfileResponse], error) {
 	resp, err := s.UserServer.GetProfile(ctx, req.Msg)
 	if err != nil {
-		return nil, err
+		return nil, toConnectError(err)
 	}
 	return connect.NewResponse[usersv1.GetProfileResponse](resp), nil
 }
@@ -91,7 +108,7 @@ func (s *connectServer) GetProfile(ctx context.Context, req *connect.Request[use
 func (s *connectServer) PlaceBet(ctx context.Context, req *connect.Request[usersv1.PlaceBetRequest]) (*connect.Response[usersv1.PlaceBetResponse], error) {
 	resp, err := s.UserServer.PlaceBet(ctx, req.Msg)
 	if err != nil {
-		return nil, err
+		return nil, toConnectError(err)
 	}
 	return connect.NewResponse[usersv1.PlaceBetResponse](resp), nil
 }
@@ -99,7 +116,7 @@ func (s *connectServer) PlaceBet(ctx context.Context, req *connect.Request[users
 func (s *connectServer) GetBalance(ctx context.Context, req *connect.Request[usersv1.GetBalanceRequest]) (*connect.Response[usersv1.GetBalanceResponse], error) {
 	resp, err := s.UserServer.GetBalance(ctx, req.Msg)
 	if err != nil {
-		return nil, err
+		return nil, toConnectError(err)
 	}
 	return connect.NewResponse[usersv1.GetBalanceResponse](resp), nil
 }
@@ -107,7 +124,7 @@ func (s *connectServer) GetBalance(ctx context.Context, req *connect.Request[use
 func (s *connectServer) GetHistory(ctx context.Context, req *connect.Request[usersv1.GetHistoryRequest]) (*connect.Response[usersv1.GetHistoryResponse], error) {
 	resp, err := s.UserServer.GetHistory(ctx, req.Msg)
 	if err != nil {
-		return nil, err
+		return nil, toConnectError(err)
 	}
 	return connect.NewResponse[usersv1.GetHistoryResponse](resp), nil
 }

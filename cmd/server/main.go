@@ -23,6 +23,16 @@ import (
 	"gorm.io/gorm"
 )
 
+// Aturan taruhan coin flip.
+const (
+	// minBet = nominal taruhan terkecil (dalam poin).
+	minBet = 10
+	// winNumerator/winDenominator = 1.9 (payout kemenangan).
+	// Selisih dari 2x (0.1x) menjadi margin bandar.
+	winNumerator   = 19
+	winDenominator = 10
+)
+
 // UserServer mengimplementasikan pkl.users.v1.UserService.
 type UserServer struct {
 	usersv1.UnimplementedUserServiceServer
@@ -99,8 +109,9 @@ func claimsFromContext(ctx context.Context) (*Claims, error) {
 }
 
 // PlaceBet memproses taruhan coin flip.
-// Aturan: menang -> saldo bertambah 2x nominal taruhan;
+// Aturan: menang -> saldo bertambah 1.9x nominal taruhan;
 // kalah -> saldo berkurang 1x nominal taruhan.
+// Selisih dari 2x (0.1x) menjadi margin bandar.
 func (s *UserServer) PlaceBet(ctx context.Context, req *usersv1.PlaceBetRequest) (*usersv1.PlaceBetResponse, error) {
 	claims, err := claimsFromContext(ctx)
 	if err != nil {
@@ -108,8 +119,8 @@ func (s *UserServer) PlaceBet(ctx context.Context, req *usersv1.PlaceBetRequest)
 	}
 
 	amount := req.Amount
-	if amount <= 0 {
-		return nil, status.Errorf(codes.InvalidArgument, "nominal taruhan harus lebih dari 0")
+	if amount < minBet {
+		return nil, status.Errorf(codes.InvalidArgument, "minimal taruhan %d poin", minBet)
 	}
 
 	var user models.User
@@ -126,7 +137,7 @@ func (s *UserServer) PlaceBet(ctx context.Context, req *usersv1.PlaceBetRequest)
 	var payout int64 = -amount
 	if win {
 		result = "menang"
-		payout = 2 * amount
+		payout = amount * winNumerator / winDenominator
 	}
 
 	user.Balance += payout
