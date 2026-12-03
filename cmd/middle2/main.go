@@ -14,7 +14,7 @@ func f1(kata string) {
 		
 	}
 	kata1 := kata
-	for i := 1; i < jumlah; i++ {
+	for i := 1me; i < jumlah; i++ {
 			kata += " " + kata1
 		}
 		fmt.Println(kata)

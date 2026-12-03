@@ -2,7 +2,7 @@ package models
 
 import "time"
 
-// User adalah model tabel users pada database.
+// User adalah model tabel user pada database.
 type User struct {
 	ID        uint   `gorm:"primaryKey"`
 	Nama      string `gorm:"not null"`

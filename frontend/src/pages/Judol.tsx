@@ -1,11 +1,16 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
+import headCoin from "@/assets/head.png";
+import tailCoin from "@/assets/tail.png";
 import {
+  Box,
   Button,
   Card,
   Field,
   HStack,
+  Image,
   Input,
+  Spinner,
   Stack,
   Text,
   VStack,
@@ -26,6 +31,12 @@ type HistoryItem = {
   createdAt: string;
 };
 
+type LastResult = {
+  result: string;
+  payout: number;
+  balance: number;
+};
+
 function errMessage(e: unknown): string {
   return ConnectError.from(e).rawMessage || "Terjadi kesalahan";
 }
@@ -37,6 +48,11 @@ export default function Judol() {
   const [balance, setBalance] = useState<number | null>(null);
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [loading, setLoading] = useState(false);
+  // Sedang membaca saldo/riwayat dari database saat halaman dibuka.
+  const [fetching, setFetching] = useState(true);
+  const [lastResult, setLastResult] = useState<LastResult | null>(null);
+  // Sisi koin yang sedang tampil; berubah saat memutar.
+  const [coinFace, setCoinFace] = useState<"gambar" | "angka">("gambar");
 
   const token =
     localStorage.getItem("pkl_token") || sessionStorage.getItem("pkl_token");
@@ -62,6 +78,19 @@ export default function Judol() {
     };
   };
 
+  // Putar koin: balik sisi berulang kali, lalu kembali ke pilihan.
+  function flipCoin() {
+    let step = 0;
+    const timer = setInterval(() => {
+      step++;
+      setCoinFace((f) => (f === "gambar" ? "angka" : "gambar"));
+      if (step >= 12) {
+        clearInterval(timer);
+        setCoinFace(choice);
+      }
+    }, 70);
+  }
+
   // Muat data awal. setState sengaja di dalam callback .then, bukan di body effect.
   useEffect(() => {
     if (!token) {
@@ -69,6 +98,7 @@ export default function Judol() {
       return;
     }
     let cancelled = false;
+    setFetching(true);
     fetchData()
       .then((d) => {
         if (cancelled) return;
@@ -82,6 +112,9 @@ export default function Judol() {
           description: errMessage(e),
           type: "error",
         });
+      })
+      .finally(() => {
+        if (!cancelled) setFetching(false);
       });
     return () => {
       cancelled = true;
@@ -100,6 +133,8 @@ export default function Judol() {
     }
 
     setLoading(true);
+    flipCoin();
+    await new Promise((resolve) => setTimeout(resolve, 900));
     try {
       const res = await userClient.placeBet({
         game: "coinflip",
@@ -107,6 +142,18 @@ export default function Judol() {
         amount: BigInt(nominal),
       });
       setBalance(Number(res.balance));
+      setCoinFace(
+        res.result === "menang"
+          ? choice
+          : choice === "gambar"
+            ? "angka"
+            : "gambar",
+      );
+      setLastResult({
+        result: res.result,
+        payout: Number(res.payout),
+        balance: Number(res.balance),
+      });
       toaster.create({
         title: res.result === "menang" ? "Menang 🎉" : "Kalah",
         description:
@@ -139,34 +186,109 @@ export default function Judol() {
           <Card.Header>
             <Card.Title>Judol — Coin Flip</Card.Title>
             <Card.Description>
-              Pilih gambar atau angka. Menang dapat 1.9x lipat dari taruhan.
+              Pilih head atau tail. Menang dapat 1.9x lipat dari taruhan.
               Minimal taruhan 10 poin.
             </Card.Description>
           </Card.Header>
           <Card.Body>
             <Stack gap="4">
-              <Text>
-                Saldo:{" "}
-                <strong>{balance === null ? "…" : balance.toLocaleString("id-ID")}</strong>
-              </Text>
+              <HStack gap="2">
+                <Text>
+                  Saldo:{" "}
+                  <strong>
+                    {balance === null ? "…" : balance.toLocaleString("id-ID")}
+                  </strong>
+                </Text>
+                {fetching && (
+                  <HStack gap="1" color="gray.500">
+                    <Spinner size="xs" />
+                    <Text fontSize="sm">Membaca data…</Text>
+                  </HStack>
+                )}
+              </HStack>
+
+              {lastResult && (
+                <Card.Root
+                  variant="subtle"
+                  colorPalette={
+                    lastResult.result === "menang" ? "green" : "red"
+                  }
+                >
+                  <Card.Body py="2">
+                    <Text fontWeight="bold">
+                      {lastResult.result === "menang" ? "Menang 🎉" : "Kalah"}
+                    </Text>
+                    <Text fontSize="sm">
+                      {lastResult.result === "menang" ? "+" : ""}
+                      {lastResult.payout.toLocaleString("id-ID")} poin · Saldo{" "}
+                      {lastResult.balance.toLocaleString("id-ID")}
+                    </Text>
+                  </Card.Body>
+                </Card.Root>
+              )}
 
               <Field.Root>
                 <Field.Label>Pilihan</Field.Label>
                 <HStack gap="3">
                   <Button
-                    onClick={() => setChoice("gambar")}
+                    onClick={() => {
+                      setChoice("gambar");
+                      setCoinFace("gambar");
+                    }}
                     variant={choice === "gambar" ? "solid" : "outline"}
                   >
-                    🪙 Gambar
+                    head
                   </Button>
                   <Button
-                    onClick={() => setChoice("angka")}
+                    onClick={() => {
+                      setChoice("angka");
+                      setCoinFace("angka");
+                    }}
                     variant={choice === "angka" ? "solid" : "outline"}
                   >
-                   🔢 Angka
+                    tail
                   </Button>
                 </HStack>
               </Field.Root>
+
+              <Box w="140px" h="140px" position="relative" mx="auto">
+                <Box
+                  position="absolute"
+                  inset="0"
+                  borderRadius="full"
+                  backfaceVisibility="hidden"
+                  transform={
+                    coinFace === "gambar" ? "rotateX(0deg)" : "rotateX(180deg)"
+                  }
+                  transition="transform 0.07s linear"
+                >
+                  <Image
+                    src={headCoin}
+                    alt="Koin sisi kepala"
+                    w="full"
+                    h="full"
+                    objectFit="contain"
+                  />
+                </Box>
+                <Box
+                  position="absolute"
+                  inset="0"
+                  borderRadius="full"
+                  backfaceVisibility="hidden"
+                  transform={
+                    coinFace === "angka" ? "rotateX(0deg)" : "rotateX(-180deg)"
+                  }
+                  transition="transform 0.07s linear"
+                >
+                  <Image
+                    src={tailCoin}
+                    alt="Koin sisi ekor"
+                    w="full"
+                    h="full"
+                    objectFit="contain"
+                  />
+                </Box>
+              </Box>
 
               <Field.Root>
                 <Field.Label>Nominal Taruhan</Field.Label>
@@ -196,9 +318,9 @@ export default function Judol() {
                 colorPalette="teal"
                 loading={loading}
                 onClick={placeBet}
-                disabled={!token}
+                disabled={!token || fetching || balance === null}
               >
-                Pasang Taruhan
+                {fetching ? "Menyiapkan…" : "Pasang Taruhan"}
               </Button>
             </Stack>
           </Card.Body>
@@ -209,7 +331,12 @@ export default function Judol() {
             <Card.Title>Riwayat Taruhan</Card.Title>
           </Card.Header>
           <Card.Body>
-            {history.length === 0 ? (
+            {fetching ? (
+              <HStack gap="2" color="gray.500">
+                <Spinner size="sm" />
+                <Text>Memuat riwayat taruhan…</Text>
+              </HStack>
+            ) : history.length === 0 ? (
               <Text color="gray.500">Belum ada taruhan.</Text>
             ) : (
               <Stack gap="2">
@@ -221,7 +348,7 @@ export default function Judol() {
                     py="2"
                   >
                     <Text>
-                      {h.choice === "gambar" ? "🪙" : "🔢"} {h.choice} ·{" "}
+                      {h.choice === "gambar" ? "🪙 head" : "🔢 tail"} ·{" "}
                       {h.amount.toLocaleString("id-ID")}
                     </Text>
                     <Text
