@@ -12,7 +12,6 @@ import (
 	"strings"
 	"time"
 
-	"pkl/backend/database"
 	usersv1 "pkl/backend/gen/pkl/users/v1"
 	"pkl/backend/models"
 
@@ -240,20 +239,12 @@ func loadDotEnv() {
 func main() {
 	loadDotEnv()
 
-	dbFile := os.Getenv("DATABASE_FILE")
-	if dbFile == "" {
-		dbFile = "../../app.db"
-	}
-
-	db, err := database.Init(dbFile)
+	srv, err := InitializeServer()
 	if err != nil {
-		log.Fatalf("gagal membuka database: %v", err)
+		log.Fatalf("gagal inisialisasi server: %v", err)
 	}
 
-	jwtCfg := NewConfig()
-	log.Printf("jwt: issuer=%s ttl=%s", jwtCfg.Issuer, jwtCfg.TTL)
-
-	srv := &UserServer{db: db, jwtCfg: jwtCfg}
+	log.Printf("jwt: issuer=%s ttl=%s", srv.jwtCfg.Issuer, srv.jwtCfg.TTL)
 
 	listener, err := net.Listen("tcp", ":50051")
 	if err != nil {
