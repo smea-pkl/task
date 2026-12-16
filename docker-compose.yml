@@ -1,0 +1,42 @@
+version: "3.9"
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: cmd/server/Dockerfile
+    container_name: pkl-api
+    ports:
+      - "8080:8080"
+      - "50051:50051"
+    env_file: .env
+    volumes:
+      - ./app.db:/app/app.db
+      - ./.env:/app/.env
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: ${FRONTEND_TARGET:-dev}
+    container_name: pkl-web
+    ports:
+      - "5173:5173"
+      - "80:80"
+    env_file: .env
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - api
+    restart: unless-stopped
+
+networks:
+  default:
+    name: pkl-net
