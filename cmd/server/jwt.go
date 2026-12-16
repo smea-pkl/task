@@ -25,14 +25,13 @@ type Claims struct {
 	jwt.RegisteredClaims
 }
 
-// NewConfig membangun konfigurasi dari environment variable:
-//   - JWT_SECRET    (default: "***")
-//   - JWT_TTL_HOURS (default: 24)
-//   - JWT_ISSUER    (default: "pkl")
-func NewConfig() Config {
+// NewConfig membangun konfigurasi dari environment variable.
+// JWT_SECRET WAJIB di-set (tidak ada default) supaya token tidak bisa
+// ditebak/diforging dengan kunci statis. JWT_TTL_HOURS default 24, JWT_ISSUER default "pkl".
+func NewConfig() (Config, error) {
 	secret := os.Getenv("JWT_SECRET")
 	if secret == "" {
-		secret = "5b80522270261dc136c00c99ad196809fe16d36800ff224e2fc126598584387a"
+		return Config{}, errors.New("JWT_SECRET belum di-set: generate dengan `openssl rand -hex 32` lalu set di environment")
 	}
 
 	ttl := 24 * time.Hour
@@ -44,10 +43,10 @@ func NewConfig() Config {
 
 	issuer := os.Getenv("JWT_ISSUER")
 	if issuer == "" {
-		issuer = "owi"
+		issuer = "pkl"
 	}
 
-	return Config{Secret: secret, TTL: ttl, Issuer: issuer}
+	return Config{Secret: secret, TTL: ttl, Issuer: issuer}, nil
 }
 
 // Generate membuat token JWT (HS256) untuk user tertentu.

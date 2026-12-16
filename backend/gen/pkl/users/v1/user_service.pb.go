@@ -21,6 +21,59 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// Multiplier payout taruhan.
+type BetMultiplier int32
+
+const (
+	BetMultiplier_MULTIPLIER_UNSPECIFIED BetMultiplier = 0 // default 2.0x
+	BetMultiplier_MULTIPLIER_1_5         BetMultiplier = 1 // 1.5x lipat
+	BetMultiplier_MULTIPLIER_2_0         BetMultiplier = 2 // 2.0x lipat
+	BetMultiplier_MULTIPLIER_3_0         BetMultiplier = 3 // 3.0x lipat
+)
+
+// Enum value maps for BetMultiplier.
+var (
+	BetMultiplier_name = map[int32]string{
+		0: "MULTIPLIER_UNSPECIFIED",
+		1: "MULTIPLIER_1_5",
+		2: "MULTIPLIER_2_0",
+		3: "MULTIPLIER_3_0",
+	}
+	BetMultiplier_value = map[string]int32{
+		"MULTIPLIER_UNSPECIFIED": 0,
+		"MULTIPLIER_1_5":         1,
+		"MULTIPLIER_2_0":         2,
+		"MULTIPLIER_3_0":         3,
+	}
+)
+
+func (x BetMultiplier) Enum() *BetMultiplier {
+	p := new(BetMultiplier)
+	*p = x
+	return p
+}
+
+func (x BetMultiplier) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (BetMultiplier) Descriptor() protoreflect.EnumDescriptor {
+	return file_pkl_users_v1_user_service_proto_enumTypes[0].Descriptor()
+}
+
+func (BetMultiplier) Type() protoreflect.EnumType {
+	return &file_pkl_users_v1_user_service_proto_enumTypes[0]
+}
+
+func (x BetMultiplier) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use BetMultiplier.Descriptor instead.
+func (BetMultiplier) EnumDescriptor() ([]byte, []int) {
+	return file_pkl_users_v1_user_service_proto_rawDescGZIP(), []int{0}
+}
+
 type LoginRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Username      string                 `protobuf:"bytes,1,opt,name=username,proto3" json:"username,omitempty"`
@@ -327,9 +380,10 @@ func (x *GetProfileResponse) GetUsername() string {
 
 type PlaceBetRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Game          string                 `protobuf:"bytes,1,opt,name=game,proto3" json:"game,omitempty"`      // nama game, mis. "coinflip"
-	Choice        string                 `protobuf:"bytes,2,opt,name=choice,proto3" json:"choice,omitempty"`  // pilihan pemain, mis. "gambar" / "angka"
-	Amount        int64                  `protobuf:"varint,3,opt,name=amount,proto3" json:"amount,omitempty"` // nominal taruhan
+	Game          string                 `protobuf:"bytes,1,opt,name=game,proto3" json:"game,omitempty"`                                              // nama game, mis. "coinflip"
+	Choice        string                 `protobuf:"bytes,2,opt,name=choice,proto3" json:"choice,omitempty"`                                          // pilihan pemain, mis. "gambar" / "angka"
+	Amount        int64                  `protobuf:"varint,3,opt,name=amount,proto3" json:"amount,omitempty"`                                         // nominal taruhan
+	Multiplier    BetMultiplier          `protobuf:"varint,4,opt,name=multiplier,proto3,enum=pkl.users.v1.BetMultiplier" json:"multiplier,omitempty"` // multiplier payout (default 2.0x)
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -385,11 +439,19 @@ func (x *PlaceBetRequest) GetAmount() int64 {
 	return 0
 }
 
+func (x *PlaceBetRequest) GetMultiplier() BetMultiplier {
+	if x != nil {
+		return x.Multiplier
+	}
+	return BetMultiplier_MULTIPLIER_UNSPECIFIED
+}
+
 type PlaceBetResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Result        string                 `protobuf:"bytes,1,opt,name=result,proto3" json:"result,omitempty"`    // "menang" atau "kalah"
-	Payout        int64                  `protobuf:"varint,2,opt,name=payout,proto3" json:"payout,omitempty"`   // selisih saldo (positif = menang, negatif = kalah)
-	Balance       int64                  `protobuf:"varint,3,opt,name=balance,proto3" json:"balance,omitempty"` // saldo setelah taruhan
+	Result        string                 `protobuf:"bytes,1,opt,name=result,proto3" json:"result,omitempty"`                                          // "menang" atau "kalah"
+	Payout        int64                  `protobuf:"varint,2,opt,name=payout,proto3" json:"payout,omitempty"`                                         // selisih saldo (positif = menang, negatif = kalah)
+	Balance       int64                  `protobuf:"varint,3,opt,name=balance,proto3" json:"balance,omitempty"`                                       // saldo setelah taruhan
+	Multiplier    BetMultiplier          `protobuf:"varint,4,opt,name=multiplier,proto3,enum=pkl.users.v1.BetMultiplier" json:"multiplier,omitempty"` // multiplier yang dipakai
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -443,6 +505,13 @@ func (x *PlaceBetResponse) GetBalance() int64 {
 		return x.Balance
 	}
 	return 0
+}
+
+func (x *PlaceBetResponse) GetMultiplier() BetMultiplier {
+	if x != nil {
+		return x.Multiplier
+	}
+	return BetMultiplier_MULTIPLIER_UNSPECIFIED
 }
 
 type GetBalanceRequest struct {
@@ -535,7 +604,8 @@ type Bet struct {
 	Result        string                 `protobuf:"bytes,6,opt,name=result,proto3" json:"result,omitempty"`
 	Payout        int64                  `protobuf:"varint,7,opt,name=payout,proto3" json:"payout,omitempty"`
 	BalanceAfter  int64                  `protobuf:"varint,8,opt,name=balance_after,json=balanceAfter,proto3" json:"balance_after,omitempty"`
-	CreatedAt     string                 `protobuf:"bytes,9,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"` // RFC3339
+	Multiplier    BetMultiplier          `protobuf:"varint,9,opt,name=multiplier,proto3,enum=pkl.users.v1.BetMultiplier" json:"multiplier,omitempty"` // multiplier taruhan
+	CreatedAt     string                 `protobuf:"bytes,10,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`                  // RFC3339
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -624,6 +694,13 @@ func (x *Bet) GetBalanceAfter() int64 {
 		return x.BalanceAfter
 	}
 	return 0
+}
+
+func (x *Bet) GetMultiplier() BetMultiplier {
+	if x != nil {
+		return x.Multiplier
+	}
+	return BetMultiplier_MULTIPLIER_UNSPECIFIED
 }
 
 func (x *Bet) GetCreatedAt() string {
@@ -734,18 +811,24 @@ const file_pkl_users_v1_user_service_proto_rawDesc = "" +
 	"\x12GetProfileResponse\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\rR\x06userId\x12\x12\n" +
 	"\x04nama\x18\x02 \x01(\tR\x04nama\x12\x1a\n" +
-	"\busername\x18\x03 \x01(\tR\busername\"U\n" +
+	"\busername\x18\x03 \x01(\tR\busername\"\x92\x01\n" +
 	"\x0fPlaceBetRequest\x12\x12\n" +
 	"\x04game\x18\x01 \x01(\tR\x04game\x12\x16\n" +
 	"\x06choice\x18\x02 \x01(\tR\x06choice\x12\x16\n" +
-	"\x06amount\x18\x03 \x01(\x03R\x06amount\"\\\n" +
+	"\x06amount\x18\x03 \x01(\x03R\x06amount\x12;\n" +
+	"\n" +
+	"multiplier\x18\x04 \x01(\x0e2\x1b.pkl.users.v1.BetMultiplierR\n" +
+	"multiplier\"\x99\x01\n" +
 	"\x10PlaceBetResponse\x12\x16\n" +
 	"\x06result\x18\x01 \x01(\tR\x06result\x12\x16\n" +
 	"\x06payout\x18\x02 \x01(\x03R\x06payout\x12\x18\n" +
-	"\abalance\x18\x03 \x01(\x03R\abalance\"\x13\n" +
+	"\abalance\x18\x03 \x01(\x03R\abalance\x12;\n" +
+	"\n" +
+	"multiplier\x18\x04 \x01(\x0e2\x1b.pkl.users.v1.BetMultiplierR\n" +
+	"multiplier\"\x13\n" +
 	"\x11GetBalanceRequest\".\n" +
 	"\x12GetBalanceResponse\x12\x18\n" +
-	"\abalance\x18\x01 \x01(\x03R\abalance\"\xe6\x01\n" +
+	"\abalance\x18\x01 \x01(\x03R\abalance\"\xa3\x02\n" +
 	"\x03Bet\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\rR\x02id\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\rR\x06userId\x12\x12\n" +
@@ -754,12 +837,21 @@ const file_pkl_users_v1_user_service_proto_rawDesc = "" +
 	"\x06amount\x18\x05 \x01(\x03R\x06amount\x12\x16\n" +
 	"\x06result\x18\x06 \x01(\tR\x06result\x12\x16\n" +
 	"\x06payout\x18\a \x01(\x03R\x06payout\x12#\n" +
-	"\rbalance_after\x18\b \x01(\x03R\fbalanceAfter\x12\x1d\n" +
+	"\rbalance_after\x18\b \x01(\x03R\fbalanceAfter\x12;\n" +
 	"\n" +
-	"created_at\x18\t \x01(\tR\tcreatedAt\"\x13\n" +
+	"multiplier\x18\t \x01(\x0e2\x1b.pkl.users.v1.BetMultiplierR\n" +
+	"multiplier\x12\x1d\n" +
+	"\n" +
+	"created_at\x18\n" +
+	" \x01(\tR\tcreatedAt\"\x13\n" +
 	"\x11GetHistoryRequest\";\n" +
 	"\x12GetHistoryResponse\x12%\n" +
-	"\x04bets\x18\x01 \x03(\v2\x11.pkl.users.v1.BetR\x04bets2\xd8\x03\n" +
+	"\x04bets\x18\x01 \x03(\v2\x11.pkl.users.v1.BetR\x04bets*g\n" +
+	"\rBetMultiplier\x12\x1a\n" +
+	"\x16MULTIPLIER_UNSPECIFIED\x10\x00\x12\x12\n" +
+	"\x0eMULTIPLIER_1_5\x10\x01\x12\x12\n" +
+	"\x0eMULTIPLIER_2_0\x10\x02\x12\x12\n" +
+	"\x0eMULTIPLIER_3_0\x10\x032\xd8\x03\n" +
 	"\vUserService\x12@\n" +
 	"\x05Login\x12\x1a.pkl.users.v1.LoginRequest\x1a\x1b.pkl.users.v1.LoginResponse\x12I\n" +
 	"\bRegister\x12\x1d.pkl.users.v1.RegisterRequest\x1a\x1e.pkl.users.v1.RegisterResponse\x12O\n" +
@@ -783,41 +875,46 @@ func file_pkl_users_v1_user_service_proto_rawDescGZIP() []byte {
 	return file_pkl_users_v1_user_service_proto_rawDescData
 }
 
+var file_pkl_users_v1_user_service_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
 var file_pkl_users_v1_user_service_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_pkl_users_v1_user_service_proto_goTypes = []any{
-	(*LoginRequest)(nil),       // 0: pkl.users.v1.LoginRequest
-	(*LoginResponse)(nil),      // 1: pkl.users.v1.LoginResponse
-	(*RegisterRequest)(nil),    // 2: pkl.users.v1.RegisterRequest
-	(*RegisterResponse)(nil),   // 3: pkl.users.v1.RegisterResponse
-	(*GetProfileRequest)(nil),  // 4: pkl.users.v1.GetProfileRequest
-	(*GetProfileResponse)(nil), // 5: pkl.users.v1.GetProfileResponse
-	(*PlaceBetRequest)(nil),    // 6: pkl.users.v1.PlaceBetRequest
-	(*PlaceBetResponse)(nil),   // 7: pkl.users.v1.PlaceBetResponse
-	(*GetBalanceRequest)(nil),  // 8: pkl.users.v1.GetBalanceRequest
-	(*GetBalanceResponse)(nil), // 9: pkl.users.v1.GetBalanceResponse
-	(*Bet)(nil),                // 10: pkl.users.v1.Bet
-	(*GetHistoryRequest)(nil),  // 11: pkl.users.v1.GetHistoryRequest
-	(*GetHistoryResponse)(nil), // 12: pkl.users.v1.GetHistoryResponse
+	(BetMultiplier)(0),         // 0: pkl.users.v1.BetMultiplier
+	(*LoginRequest)(nil),       // 1: pkl.users.v1.LoginRequest
+	(*LoginResponse)(nil),      // 2: pkl.users.v1.LoginResponse
+	(*RegisterRequest)(nil),    // 3: pkl.users.v1.RegisterRequest
+	(*RegisterResponse)(nil),   // 4: pkl.users.v1.RegisterResponse
+	(*GetProfileRequest)(nil),  // 5: pkl.users.v1.GetProfileRequest
+	(*GetProfileResponse)(nil), // 6: pkl.users.v1.GetProfileResponse
+	(*PlaceBetRequest)(nil),    // 7: pkl.users.v1.PlaceBetRequest
+	(*PlaceBetResponse)(nil),   // 8: pkl.users.v1.PlaceBetResponse
+	(*GetBalanceRequest)(nil),  // 9: pkl.users.v1.GetBalanceRequest
+	(*GetBalanceResponse)(nil), // 10: pkl.users.v1.GetBalanceResponse
+	(*Bet)(nil),                // 11: pkl.users.v1.Bet
+	(*GetHistoryRequest)(nil),  // 12: pkl.users.v1.GetHistoryRequest
+	(*GetHistoryResponse)(nil), // 13: pkl.users.v1.GetHistoryResponse
 }
 var file_pkl_users_v1_user_service_proto_depIdxs = []int32{
-	10, // 0: pkl.users.v1.GetHistoryResponse.bets:type_name -> pkl.users.v1.Bet
-	0,  // 1: pkl.users.v1.UserService.Login:input_type -> pkl.users.v1.LoginRequest
-	2,  // 2: pkl.users.v1.UserService.Register:input_type -> pkl.users.v1.RegisterRequest
-	4,  // 3: pkl.users.v1.UserService.GetProfile:input_type -> pkl.users.v1.GetProfileRequest
-	6,  // 4: pkl.users.v1.UserService.PlaceBet:input_type -> pkl.users.v1.PlaceBetRequest
-	8,  // 5: pkl.users.v1.UserService.GetBalance:input_type -> pkl.users.v1.GetBalanceRequest
-	11, // 6: pkl.users.v1.UserService.GetHistory:input_type -> pkl.users.v1.GetHistoryRequest
-	1,  // 7: pkl.users.v1.UserService.Login:output_type -> pkl.users.v1.LoginResponse
-	3,  // 8: pkl.users.v1.UserService.Register:output_type -> pkl.users.v1.RegisterResponse
-	5,  // 9: pkl.users.v1.UserService.GetProfile:output_type -> pkl.users.v1.GetProfileResponse
-	7,  // 10: pkl.users.v1.UserService.PlaceBet:output_type -> pkl.users.v1.PlaceBetResponse
-	9,  // 11: pkl.users.v1.UserService.GetBalance:output_type -> pkl.users.v1.GetBalanceResponse
-	12, // 12: pkl.users.v1.UserService.GetHistory:output_type -> pkl.users.v1.GetHistoryResponse
-	7,  // [7:13] is the sub-list for method output_type
-	1,  // [1:7] is the sub-list for method input_type
-	1,  // [1:1] is the sub-list for extension type_name
-	1,  // [1:1] is the sub-list for extension extendee
-	0,  // [0:1] is the sub-list for field type_name
+	0,  // 0: pkl.users.v1.PlaceBetRequest.multiplier:type_name -> pkl.users.v1.BetMultiplier
+	0,  // 1: pkl.users.v1.PlaceBetResponse.multiplier:type_name -> pkl.users.v1.BetMultiplier
+	0,  // 2: pkl.users.v1.Bet.multiplier:type_name -> pkl.users.v1.BetMultiplier
+	11, // 3: pkl.users.v1.GetHistoryResponse.bets:type_name -> pkl.users.v1.Bet
+	1,  // 4: pkl.users.v1.UserService.Login:input_type -> pkl.users.v1.LoginRequest
+	3,  // 5: pkl.users.v1.UserService.Register:input_type -> pkl.users.v1.RegisterRequest
+	5,  // 6: pkl.users.v1.UserService.GetProfile:input_type -> pkl.users.v1.GetProfileRequest
+	7,  // 7: pkl.users.v1.UserService.PlaceBet:input_type -> pkl.users.v1.PlaceBetRequest
+	9,  // 8: pkl.users.v1.UserService.GetBalance:input_type -> pkl.users.v1.GetBalanceRequest
+	12, // 9: pkl.users.v1.UserService.GetHistory:input_type -> pkl.users.v1.GetHistoryRequest
+	2,  // 10: pkl.users.v1.UserService.Login:output_type -> pkl.users.v1.LoginResponse
+	4,  // 11: pkl.users.v1.UserService.Register:output_type -> pkl.users.v1.RegisterResponse
+	6,  // 12: pkl.users.v1.UserService.GetProfile:output_type -> pkl.users.v1.GetProfileResponse
+	8,  // 13: pkl.users.v1.UserService.PlaceBet:output_type -> pkl.users.v1.PlaceBetResponse
+	10, // 14: pkl.users.v1.UserService.GetBalance:output_type -> pkl.users.v1.GetBalanceResponse
+	13, // 15: pkl.users.v1.UserService.GetHistory:output_type -> pkl.users.v1.GetHistoryResponse
+	10, // [10:16] is the sub-list for method output_type
+	4,  // [4:10] is the sub-list for method input_type
+	4,  // [4:4] is the sub-list for extension type_name
+	4,  // [4:4] is the sub-list for extension extendee
+	0,  // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_pkl_users_v1_user_service_proto_init() }
@@ -830,13 +927,14 @@ func file_pkl_users_v1_user_service_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_pkl_users_v1_user_service_proto_rawDesc), len(file_pkl_users_v1_user_service_proto_rawDesc)),
-			NumEnums:      0,
+			NumEnums:      1,
 			NumMessages:   13,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_pkl_users_v1_user_service_proto_goTypes,
 		DependencyIndexes: file_pkl_users_v1_user_service_proto_depIdxs,
+		EnumInfos:         file_pkl_users_v1_user_service_proto_enumTypes,
 		MessageInfos:      file_pkl_users_v1_user_service_proto_msgTypes,
 	}.Build()
 	File_pkl_users_v1_user_service_proto = out.File

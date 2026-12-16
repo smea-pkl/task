@@ -15,6 +15,7 @@ import (
 	usersv1 "pkl/backend/gen/pkl/users/v1"
 	"pkl/backend/models"
 
+	"golang.org/x/crypto/bcrypt"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/reflection"
@@ -26,11 +27,42 @@ import (
 const (
 	// minBet = nominal taruhan terkecil (dalam poin).
 	minBet = 10
-	// winNumerator/winDenominator = 1.9 (payout kemenangan).
+	// winNum/winDen = rasio payout kemenangan (1.9x) terhadap taruhan efektif.
 	// Selisih dari 2x (0.1x) menjadi margin bandar.
-	winNumerator   = 19
-	winDenominator = 10
+	winNum   = 19
+	winDen   = 10
+	// multiplierTenths memetakan enum multiplier ke faktor taruhan (dalam 1/10).
+	// 1.5x -> 15, 2.0x -> 20, 3.0x -> 30. Faktor ini SKALAKAN NOMINAL TARUHAN,
+	// bukan rasio payout. Contoh: 100 dengan 2x -> taruhan efektif 200.
 )
+
+// multiplierTenths mengembalikan faktor pengali taruhan (dalam 1/10).
+// UNSPECIFIED -> 20 (2.0x).
+func multiplierTenths(m usersv1.BetMultiplier) int64 {
+	switch m {
+	case usersv1.BetMultiplier_MULTIPLIER_1_5:
+		return 15
+	case usersv1.BetMultiplier_MULTIPLIER_3_0:
+		return 30
+	case usersv1.BetMultiplier_MULTIPLIER_2_0:
+		return 20
+	default:
+		return 20
+	}
+}
+
+
+// effectiveMultiplier menormalkan multiplier (UNSPECIFIED -> 2.0x) untuk response.
+func effectiveMultiplier(m usersv1.BetMultiplier) usersv1.BetMultiplier {
+	switch m {
+	case usersv1.BetMultiplier_MULTIPLIER_1_5,
+		usersv1.BetMultiplier_MULTIPLIER_2_0,
+		usersv1.BetMultiplier_MULTIPLIER_3_0:
+		return m
+	default:
+		return usersv1.BetMultiplier_MULTIPLIER_2_0
+	}
+}
 
 // UserServer mengimplementasikan pkl.users.v1.UserService.
 type UserServer struct {
@@ -40,10 +72,27 @@ type UserServer struct {
 }
 
 // Login memvalidasi kredensial pengguna terhadap database.
+// Password disimpan sebagai bcrypt hash. Untuk kompatibilitas data lama
+// (plaintext), kalau hash gagal tapi password cocok plaintext, otomatis di-upgrade.
 func (s *UserServer) Login(ctx context.Context, req *usersv1.LoginRequest) (*usersv1.LoginResponse, error) {
 	var user models.User
-	if err := s.db.Where("username = ? AND password = ?", req.Username, req.Password).First(&user).Error; err != nil {
+	if err := s.db.Where("username = ?", req.Username).First(&user).Error; err != nil {
 		return nil, status.Errorf(codes.Unauthenticated, "username atau password salah")
+	}
+	if err := bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(req.Password)); err != nil {
+		// Legacy: password belum ter-hash (data lama). Coba plaintext lalu upgrade.
+		if user.Password == req.Password {
+			hashed, herr := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
+			if herr != nil {
+				return nil, status.Errorf(codes.Internal, "gagal meng-hash password: %v", herr)
+			}
+			user.Password = string(hashed)
+			if saveErr := s.db.Save(&user).Error; saveErr != nil {
+				return nil, status.Errorf(codes.Internal, "gagal upgrade password: %v", saveErr)
+			}
+		} else {
+			return nil, status.Errorf(codes.Unauthenticated, "username atau password salah")
+		}
 	}
 
 	token, err := s.jwtCfg.Generate(user.ID, user.Username)
@@ -55,7 +104,13 @@ func (s *UserServer) Login(ctx context.Context, req *usersv1.LoginRequest) (*use
 }
 
 // Register mendaftarkan pengguna baru dan menyimpannya ke database.
+// Password di-hash dengan bcrypt sebelum disimpan (tidak disimpan plaintext).
 func (s *UserServer) Register(ctx context.Context, req *usersv1.RegisterRequest) (*usersv1.RegisterResponse, error) {
+	hashed, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "gagal meng-hash password: %v", err)
+	}
+
 	var existing models.User
 	if err := s.db.Where("username = ?", req.Username).First(&existing).Error; err == nil {
 		return nil, status.Errorf(codes.AlreadyExists, "username '%s' sudah terdaftar", req.Username)
@@ -64,7 +119,7 @@ func (s *UserServer) Register(ctx context.Context, req *usersv1.RegisterRequest)
 	user := models.User{
 		Nama:     req.Nama,
 		Username: req.Username,
-		Password: req.Password,
+		Password: string(hashed),
 		Balance:  1000, // saldo awal koin virtual
 	}
 	if err := s.db.Create(&user).Error; err != nil {
@@ -108,59 +163,75 @@ func claimsFromContext(ctx context.Context) (*Claims, error) {
 }
 
 // PlaceBet memproses taruhan coin flip.
-// Aturan: menang -> saldo bertambah 1.9x nominal taruhan;
-// kalah -> saldo berkurang 1x nominal taruhan.
-// Selisih dari 2x (0.1x) menjadi margin bandar.
+// Aturan: multiplier men-SKALAKAN nominal taruhan (100 dengan 2x -> taruhan efektif 200).
+// Kemenangan: +1.9x taruhan efektif; kalah: -1x taruhan efektif.
+// Peluang menang tetap 50/50 (coin flip).
 func (s *UserServer) PlaceBet(ctx context.Context, req *usersv1.PlaceBetRequest) (*usersv1.PlaceBetResponse, error) {
 	claims, err := claimsFromContext(ctx)
 	if err != nil {
 		return nil, err
 	}
 
-	amount := req.Amount
-	if amount < minBet {
+	// Multiplier SKALAKAN nominal taruhan (bukan payout). 100 dengan 2x -> 200.
+	effMult := effectiveMultiplier(req.Multiplier)
+	betAmount := req.Amount * multiplierTenths(effMult) / 10
+	if betAmount < minBet {
 		return nil, status.Errorf(codes.InvalidArgument, "minimal taruhan %d poin", minBet)
 	}
 
-	var user models.User
-	if err := s.db.First(&user, claims.UserID).Error; err != nil {
-		return nil, status.Errorf(codes.NotFound, "user tidak ditemukan")
-	}
-	if user.Balance < amount {
-		return nil, status.Errorf(codes.FailedPrecondition, "saldo tidak cukup")
-	}
-
 	win := rand.IntN(2) == 0
-
+	// delta = selisih SALDO: menang +1.9x taruhan, kalah -1x taruhan.
+	delta := int64(-betAmount) // kalah
+	if win {
+		delta = betAmount * winNum / winDen // menang: +1.9x taruhan
+	}
 	result := "kalah"
-	var payout int64 = -amount
 	if win {
 		result = "menang"
-		payout = amount * winNumerator / winDenominator
 	}
 
-	user.Balance += payout
-	if err := s.db.Save(&user).Error; err != nil {
-		return nil, status.Errorf(codes.Internal, "gagal memperbarui saldo: %v", err)
-	}
+	// Transaksi atomik: satu UPDATE dengan guard saldo (balance >= taruhan)
+	// mencegah race condition/double-spend saat taruhan bersamaan.
 
-	bet := models.Bet{
-		UserID:       user.ID,
-		Game:         req.Game,
-		Choice:       req.Choice,
-		Amount:       amount,
-		Result:       result,
-		Payout:       payout,
-		BalanceAfter: user.Balance,
-	}
-	if err := s.db.Create(&bet).Error; err != nil {
-		return nil, status.Errorf(codes.Internal, "gagal menyimpan riwayat taruhan: %v", err)
+	var newBalance int64
+	var user models.User
+	err = s.db.Transaction(func(tx *gorm.DB) error {
+		// Atomik: gagal (RowsAffected=0) jika saldo < taruhan atau user tak ada.
+		upd := tx.Model(&models.User{}).
+			Where("id = ? AND balance >= ?", claims.UserID, betAmount).
+			Update("balance", gorm.Expr("balance + ?", delta))
+		if upd.Error != nil {
+			return upd.Error
+		}
+		if upd.RowsAffected == 0 {
+			return status.Error(codes.FailedPrecondition, "saldo tidak cukup")
+		}
+		if err := tx.First(&user, claims.UserID).Error; err != nil {
+			return err
+		}
+		newBalance = user.Balance
+
+		bet := models.Bet{
+			UserID:       user.ID,
+			Game:         req.Game,
+			Choice:       req.Choice,
+			Amount:       betAmount,
+			Result:       result,
+			Payout:       delta,
+			BalanceAfter: newBalance,
+			Multiplier:   int32(effMult),
+		}
+		return tx.Create(&bet).Error
+	})
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "gagal memproses taruhan: %v", err)
 	}
 
 	return &usersv1.PlaceBetResponse{
-		Result:  result,
-		Payout:  payout,
-		Balance: user.Balance,
+		Result:     result,
+		Payout:     delta,
+		Balance:    newBalance,
+		Multiplier: effMult,
 	}, nil
 }
 

@@ -17,6 +17,7 @@ import {
 } from "@chakra-ui/react";
 import Layout from "@/layout/Layout";
 import { userClient } from "@/lib/user-client";
+import { BetMultiplier } from "@/gen/pkl/users/v1/user_service_pb";
 import { toaster } from "@/components/ui/toaster";
 import { ConnectError } from "@connectrpc/connect";
 
@@ -25,6 +26,7 @@ type HistoryItem = {
   game: string;
   choice: string;
   amount: number;
+  multiplier: number;
   result: string;
   payout: number;
   balanceAfter: number;
@@ -41,10 +43,25 @@ function errMessage(e: unknown): string {
   return ConnectError.from(e).rawMessage || "Terjadi kesalahan";
 }
 
+// multTenths mengembalikan faktor pengali nominal taruhan (dalam 1/10).
+function multTenths(m: BetMultiplier): number {
+  switch (m) {
+    case BetMultiplier.MULTIPLIER_1_5:
+      return 1.5;
+    case BetMultiplier.MULTIPLIER_3_0:
+      return 3;
+    case BetMultiplier.MULTIPLIER_2_0:
+      return 2;
+    default:
+      return 2;
+  }
+}
+
 export default function Judol() {
   const navigate = useNavigate();
   const [choice, setChoice] = useState<"gambar" | "angka">("gambar");
   const [amount, setAmount] = useState("100");
+  const [multiplier, setMultiplier] = useState<BetMultiplier>(BetMultiplier.MULTIPLIER_2_0);
   const [balance, setBalance] = useState<number | null>(null);
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -70,6 +87,7 @@ export default function Judol() {
         game: b.game,
         choice: b.choice,
         amount: Number(b.amount),
+        multiplier: Number(b.multiplier),
         result: b.result,
         payout: Number(b.payout),
         balanceAfter: Number(b.balanceAfter),
@@ -131,6 +149,7 @@ export default function Judol() {
       });
       return;
     }
+    const effectiveBet = nominal * multTenths(multiplier);
 
     setLoading(true);
     flipCoin();
@@ -140,6 +159,7 @@ export default function Judol() {
         game: "coinflip",
         choice,
         amount: BigInt(nominal),
+        multiplier,
       });
       setBalance(Number(res.balance));
       setCoinFace(
@@ -158,8 +178,12 @@ export default function Judol() {
         title: res.result === "menang" ? "Menang 🎉" : "Kalah",
         description:
           res.result === "menang"
-            ? `Kamu dapat 1.9x lipat: +${Number(res.payout)}`
-            : `Kamu kehilangan ${-Number(res.payout)}`,
+            ? `Taruhan efektif ${Math.round(
+                effectiveBet,
+              )} poin · +${Number(res.payout)}`
+            : `Taruhan efektif ${Math.round(
+                effectiveBet,
+              )} poin · ${-Number(res.payout)} hilang`,
         type: res.result === "menang" ? "success" : "error",
       });
       fetchData()
@@ -186,8 +210,8 @@ export default function Judol() {
           <Card.Header>
             <Card.Title>Judol — Coin Flip</Card.Title>
             <Card.Description>
-              Pilih head atau tail. Menang dapat 1.9x lipat dari taruhan.
-              Minimal taruhan 10 poin.
+              Pilih head/tail, lalu atur multiplier (1.5x/2x/3x) untuk men-scale nominal taruhan.
+              Kemenangan dapat 1.9x taruhan efektif. Minimal taruhan 10 poin.
             </Card.Description>
           </Card.Header>
           <Card.Body>
@@ -248,6 +272,27 @@ export default function Judol() {
                   >
                     tail
                   </Button>
+                </HStack>
+              </Field.Root>
+
+              <Field.Root>
+                <Field.Label>Multiplier</Field.Label>
+                <HStack gap="3">
+                  {(
+                    [
+                      [BetMultiplier.MULTIPLIER_1_5, "1.5x"],
+                      [BetMultiplier.MULTIPLIER_2_0, "2x"],
+                      [BetMultiplier.MULTIPLIER_3_0, "3x"],
+                    ] as const
+                  ).map(([value, label]) => (
+                    <Button
+                      key={label}
+                      onClick={() => setMultiplier(value)}
+                      variant={multiplier === value ? "solid" : "outline"}
+                    >
+                      {label}
+                    </Button>
+                  ))}
                 </HStack>
               </Field.Root>
 
@@ -350,6 +395,9 @@ export default function Judol() {
                     <Text>
                       {h.choice === "gambar" ? "🪙 head" : "🔢 tail"} ·{" "}
                       {h.amount.toLocaleString("id-ID")}
+                      <Text as="span" color="gray.500" fontSize="sm">
+                        {" "}({h.multiplier}x)
+                      </Text>
                     </Text>
                     <Text
                       color={h.result === "menang" ? "green.500" : "red.500"}

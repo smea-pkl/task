@@ -33,16 +33,26 @@ message GetProfileResponse {
 
 // ===== Tahap 3: taruhan (coin flip) =====
 
+// Multiplier payout taruhan.
+enum BetMultiplier {
+    MULTIPLIER_UNSPECIFIED = 0; // default 2.0x
+    MULTIPLIER_1_5 = 1; // 1.5x lipat
+    MULTIPLIER_2_0 = 2; // 2.0x lipat
+    MULTIPLIER_3_0 = 3; // 3.0x lipat
+}
+
 message PlaceBetRequest {
     string game = 1;   // nama game, mis. "coinflip"
     string choice = 2; // pilihan pemain, mis. "gambar" / "angka"
     int64 amount = 3;  // nominal taruhan
+    BetMultiplier multiplier = 4; // multiplier payout (default 2.0x)
 }
 
 message PlaceBetResponse {
     string result = 1; // "menang" atau "kalah"
     int64 payout = 2;  // selisih saldo (positif = menang, negatif = kalah)
     int64 balance = 3; // saldo setelah taruhan
+    BetMultiplier multiplier = 4; // multiplier yang dipakai
 }
 
 message GetBalanceRequest {}
@@ -60,7 +70,8 @@ message Bet {
     string result = 6;
     int64 payout = 7;
     int64 balance_after = 8;
-    string created_at = 9; // RFC3339
+    BetMultiplier multiplier = 9; // multiplier taruhan
+    string created_at = 10; // RFC3339
 }
 
 message GetHistoryRequest {}

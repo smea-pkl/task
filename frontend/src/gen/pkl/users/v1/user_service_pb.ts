@@ -2,15 +2,15 @@
 // @generated from file pkl/users/v1/user_service.proto (package pkl.users.v1, syntax proto3)
 /* eslint-disable */
 
-import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
-import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
+import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file pkl/users/v1/user_service.proto.
  */
 export const file_pkl_users_v1_user_service: GenFile = /*@__PURE__*/
-  fileDesc("Ch9wa2wvdXNlcnMvdjEvdXNlcl9zZXJ2aWNlLnByb3RvEgxwa2wudXNlcnMudjEiMgoMTG9naW5SZXF1ZXN0EhAKCHVzZXJuYW1lGAEgASgJEhAKCHBhc3N3b3JkGAIgASgJIh4KDUxvZ2luUmVzcG9uc2USDQoFdG9rZW4YASABKAkiQwoPUmVnaXN0ZXJSZXF1ZXN0EgwKBG5hbWEYASABKAkSEAoIdXNlcm5hbWUYAiABKAkSEAoIcGFzc3dvcmQYAyABKAkiMgoQUmVnaXN0ZXJSZXNwb25zZRIMCgRuYW1hGAEgASgJEhAKCHVzZXJuYW1lGAIgASgJIhMKEUdldFByb2ZpbGVSZXF1ZXN0IkUKEkdldFByb2ZpbGVSZXNwb25zZRIPCgd1c2VyX2lkGAEgASgNEgwKBG5hbWEYAiABKAkSEAoIdXNlcm5hbWUYAyABKAkiPwoPUGxhY2VCZXRSZXF1ZXN0EgwKBGdhbWUYASABKAkSDgoGY2hvaWNlGAIgASgJEg4KBmFtb3VudBgDIAEoAyJDChBQbGFjZUJldFJlc3BvbnNlEg4KBnJlc3VsdBgBIAEoCRIOCgZwYXlvdXQYAiABKAMSDwoHYmFsYW5jZRgDIAEoAyITChFHZXRCYWxhbmNlUmVxdWVzdCIlChJHZXRCYWxhbmNlUmVzcG9uc2USDwoHYmFsYW5jZRgBIAEoAyKbAQoDQmV0EgoKAmlkGAEgASgNEg8KB3VzZXJfaWQYAiABKA0SDAoEZ2FtZRgDIAEoCRIOCgZjaG9pY2UYBCABKAkSDgoGYW1vdW50GAUgASgDEg4KBnJlc3VsdBgGIAEoCRIOCgZwYXlvdXQYByABKAMSFQoNYmFsYW5jZV9hZnRlchgIIAEoAxISCgpjcmVhdGVkX2F0GAkgASgJIhMKEUdldEhpc3RvcnlSZXF1ZXN0IjUKEkdldEhpc3RvcnlSZXNwb25zZRIfCgRiZXRzGAEgAygLMhEucGtsLnVzZXJzLnYxLkJldDLYAwoLVXNlclNlcnZpY2USQAoFTG9naW4SGi5wa2wudXNlcnMudjEuTG9naW5SZXF1ZXN0GhsucGtsLnVzZXJzLnYxLkxvZ2luUmVzcG9uc2USSQoIUmVnaXN0ZXISHS5wa2wudXNlcnMudjEuUmVnaXN0ZXJSZXF1ZXN0Gh4ucGtsLnVzZXJzLnYxLlJlZ2lzdGVyUmVzcG9uc2USTwoKR2V0UHJvZmlsZRIfLnBrbC51c2Vycy52MS5HZXRQcm9maWxlUmVxdWVzdBogLnBrbC51c2Vycy52MS5HZXRQcm9maWxlUmVzcG9uc2USSQoIUGxhY2VCZXQSHS5wa2wudXNlcnMudjEuUGxhY2VCZXRSZXF1ZXN0Gh4ucGtsLnVzZXJzLnYxLlBsYWNlQmV0UmVzcG9uc2USTwoKR2V0QmFsYW5jZRIfLnBrbC51c2Vycy52MS5HZXRCYWxhbmNlUmVxdWVzdBogLnBrbC51c2Vycy52MS5HZXRCYWxhbmNlUmVzcG9uc2USTwoKR2V0SGlzdG9yeRIfLnBrbC51c2Vycy52MS5HZXRIaXN0b3J5UmVxdWVzdBogLnBrbC51c2Vycy52MS5HZXRIaXN0b3J5UmVzcG9uc2VCJlokcGtsL2JhY2tlbmQvZ2VuL3BrbC91c2Vycy92MTt1c2Vyc3YxYgZwcm90bzM");
+  fileDesc("Ch9wa2wvdXNlcnMvdjEvdXNlcl9zZXJ2aWNlLnByb3RvEgxwa2wudXNlcnMudjEiMgoMTG9naW5SZXF1ZXN0EhAKCHVzZXJuYW1lGAEgASgJEhAKCHBhc3N3b3JkGAIgASgJIh4KDUxvZ2luUmVzcG9uc2USDQoFdG9rZW4YASABKAkiQwoPUmVnaXN0ZXJSZXF1ZXN0EgwKBG5hbWEYASABKAkSEAoIdXNlcm5hbWUYAiABKAkSEAoIcGFzc3dvcmQYAyABKAkiMgoQUmVnaXN0ZXJSZXNwb25zZRIMCgRuYW1hGAEgASgJEhAKCHVzZXJuYW1lGAIgASgJIhMKEUdldFByb2ZpbGVSZXF1ZXN0IkUKEkdldFByb2ZpbGVSZXNwb25zZRIPCgd1c2VyX2lkGAEgASgNEgwKBG5hbWEYAiABKAkSEAoIdXNlcm5hbWUYAyABKAkicAoPUGxhY2VCZXRSZXF1ZXN0EgwKBGdhbWUYASABKAkSDgoGY2hvaWNlGAIgASgJEg4KBmFtb3VudBgDIAEoAxIvCgptdWx0aXBsaWVyGAQgASgOMhsucGtsLnVzZXJzLnYxLkJldE11bHRpcGxpZXIidAoQUGxhY2VCZXRSZXNwb25zZRIOCgZyZXN1bHQYASABKAkSDgoGcGF5b3V0GAIgASgDEg8KB2JhbGFuY2UYAyABKAMSLwoKbXVsdGlwbGllchgEIAEoDjIbLnBrbC51c2Vycy52MS5CZXRNdWx0aXBsaWVyIhMKEUdldEJhbGFuY2VSZXF1ZXN0IiUKEkdldEJhbGFuY2VSZXNwb25zZRIPCgdiYWxhbmNlGAEgASgDIswBCgNCZXQSCgoCaWQYASABKA0SDwoHdXNlcl9pZBgCIAEoDRIMCgRnYW1lGAMgASgJEg4KBmNob2ljZRgEIAEoCRIOCgZhbW91bnQYBSABKAMSDgoGcmVzdWx0GAYgASgJEg4KBnBheW91dBgHIAEoAxIVCg1iYWxhbmNlX2FmdGVyGAggASgDEi8KCm11bHRpcGxpZXIYCSABKA4yGy5wa2wudXNlcnMudjEuQmV0TXVsdGlwbGllchISCgpjcmVhdGVkX2F0GAogASgJIhMKEUdldEhpc3RvcnlSZXF1ZXN0IjUKEkdldEhpc3RvcnlSZXNwb25zZRIfCgRiZXRzGAEgAygLMhEucGtsLnVzZXJzLnYxLkJldCpnCg1CZXRNdWx0aXBsaWVyEhoKFk1VTFRJUExJRVJfVU5TUEVDSUZJRUQQABISCg5NVUxUSVBMSUVSXzFfNRABEhIKDk1VTFRJUExJRVJfMl8wEAISEgoOTVVMVElQTElFUl8zXzAQAzLYAwoLVXNlclNlcnZpY2USQAoFTG9naW4SGi5wa2wudXNlcnMudjEuTG9naW5SZXF1ZXN0GhsucGtsLnVzZXJzLnYxLkxvZ2luUmVzcG9uc2USSQoIUmVnaXN0ZXISHS5wa2wudXNlcnMudjEuUmVnaXN0ZXJSZXF1ZXN0Gh4ucGtsLnVzZXJzLnYxLlJlZ2lzdGVyUmVzcG9uc2USTwoKR2V0UHJvZmlsZRIfLnBrbC51c2Vycy52MS5HZXRQcm9maWxlUmVxdWVzdBogLnBrbC51c2Vycy52MS5HZXRQcm9maWxlUmVzcG9uc2USSQoIUGxhY2VCZXQSHS5wa2wudXNlcnMudjEuUGxhY2VCZXRSZXF1ZXN0Gh4ucGtsLnVzZXJzLnYxLlBsYWNlQmV0UmVzcG9uc2USTwoKR2V0QmFsYW5jZRIfLnBrbC51c2Vycy52MS5HZXRCYWxhbmNlUmVxdWVzdBogLnBrbC51c2Vycy52MS5HZXRCYWxhbmNlUmVzcG9uc2USTwoKR2V0SGlzdG9yeRIfLnBrbC51c2Vycy52MS5HZXRIaXN0b3J5UmVxdWVzdBogLnBrbC51c2Vycy52MS5HZXRIaXN0b3J5UmVzcG9uc2VCJlokcGtsL2JhY2tlbmQvZ2VuL3BrbC91c2Vycy92MTt1c2Vyc3YxYgZwcm90bzM");
 
 /**
  * @generated from message pkl.users.v1.LoginRequest
@@ -164,6 +164,13 @@ export type PlaceBetRequest = Message<"pkl.users.v1.PlaceBetRequest"> & {
    * @generated from field: int64 amount = 3;
    */
   amount: bigint;
+
+  /**
+   * multiplier payout (default 2.0x)
+   *
+   * @generated from field: pkl.users.v1.BetMultiplier multiplier = 4;
+   */
+  multiplier: BetMultiplier;
 };
 
 /**
@@ -197,6 +204,13 @@ export type PlaceBetResponse = Message<"pkl.users.v1.PlaceBetResponse"> & {
    * @generated from field: int64 balance = 3;
    */
   balance: bigint;
+
+  /**
+   * multiplier yang dipakai
+   *
+   * @generated from field: pkl.users.v1.BetMultiplier multiplier = 4;
+   */
+  multiplier: BetMultiplier;
 };
 
 /**
@@ -281,9 +295,16 @@ export type Bet = Message<"pkl.users.v1.Bet"> & {
   balanceAfter: bigint;
 
   /**
+   * multiplier taruhan
+   *
+   * @generated from field: pkl.users.v1.BetMultiplier multiplier = 9;
+   */
+  multiplier: BetMultiplier;
+
+  /**
    * RFC3339
    *
-   * @generated from field: string created_at = 9;
+   * @generated from field: string created_at = 10;
    */
   createdAt: string;
 };
@@ -324,6 +345,47 @@ export type GetHistoryResponse = Message<"pkl.users.v1.GetHistoryResponse"> & {
  */
 export const GetHistoryResponseSchema: GenMessage<GetHistoryResponse> = /*@__PURE__*/
   messageDesc(file_pkl_users_v1_user_service, 12);
+
+/**
+ * Multiplier payout taruhan.
+ *
+ * @generated from enum pkl.users.v1.BetMultiplier
+ */
+export enum BetMultiplier {
+  /**
+   * default 2.0x
+   *
+   * @generated from enum value: MULTIPLIER_UNSPECIFIED = 0;
+   */
+  MULTIPLIER_UNSPECIFIED = 0,
+
+  /**
+   * 1.5x lipat
+   *
+   * @generated from enum value: MULTIPLIER_1_5 = 1;
+   */
+  MULTIPLIER_1_5 = 1,
+
+  /**
+   * 2.0x lipat
+   *
+   * @generated from enum value: MULTIPLIER_2_0 = 2;
+   */
+  MULTIPLIER_2_0 = 2,
+
+  /**
+   * 3.0x lipat
+   *
+   * @generated from enum value: MULTIPLIER_3_0 = 3;
+   */
+  MULTIPLIER_3_0 = 3,
+}
+
+/**
+ * Describes the enum pkl.users.v1.BetMultiplier.
+ */
+export const BetMultiplierSchema: GenEnum<BetMultiplier> = /*@__PURE__*/
+  enumDesc(file_pkl_users_v1_user_service, 0);
 
 /**
  * @generated from service pkl.users.v1.UserService

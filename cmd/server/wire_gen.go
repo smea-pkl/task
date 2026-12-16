@@ -13,7 +13,10 @@ func InitializeServer() (*UserServer, error) {
 	if err != nil {
 		return nil, err
 	}
-	config := NewConfig()
+	config, err := NewConfig()
+	if err != nil {
+		return nil, err
+	}
 	userServer := NewUserServer(db, config)
 	return userServer, nil
 }

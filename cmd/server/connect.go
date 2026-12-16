@@ -5,6 +5,7 @@ import (
 	"errors"
 	"log"
 	"net/http"
+	"os"
 
 	usersv1 "pkl/backend/gen/pkl/users/v1"
 	usersv1connect "pkl/backend/gen/pkl/users/v1/usersv1connect"
@@ -52,9 +53,19 @@ func (s *connectServer) Register(ctx context.Context, req *connect.Request[users
 }
 
 // withCORS menambahkan header CORS agar frontend (Vite :5173) bisa mengakses server ini.
+// Origin diizinkan dibatasi lewat env ALLOWED_ORIGIN (default localhost dev).
 func withCORS(h http.Handler) http.Handler {
+	allowed := os.Getenv("ALLOWED_ORIGIN")
+	if allowed == "" {
+		allowed = "http://localhost:5173"
+	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Access-Control-Allow-Origin", "*")
+		origin := r.Header.Get("Origin")
+		if origin != "" && origin != allowed {
+			http.Error(w, "CORS origin tidak diizinkan", http.StatusForbidden)
+			return
+		}
+		w.Header().Set("Access-Control-Allow-Origin", allowed)
 		w.Header().Set("Access-Control-Allow-Methods", "POST, GET, OPTIONS")
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Connect-Protocol-Version, Connect-Timeout-Ms, Grpc-Timeout, X-Grpc-Web, X-User-Agent, Authorization")
 		if r.Method == http.MethodOptions {
