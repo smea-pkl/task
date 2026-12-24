@@ -18,6 +18,14 @@ function GuestOnly({ children }: { children: ReactNode }) {
   return isLogin ? <Navigate to="/profile" replace /> : children;
 }
 
+// RequireAuth: halaman judol/profile hanya untuk yang sudah login.
+// Kalau token tidak ada, langsung lempar ke /login.
+function RequireAuth({ children }: { children: ReactNode }) {
+  const isLogin = Boolean(
+    localStorage.getItem("pkl_token") || sessionStorage.getItem("pkl_token"),
+  );
+  return isLogin ? children : <Navigate to="/login" replace />;
+}
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <Provider defaultTheme="light">
@@ -40,8 +48,22 @@ createRoot(document.getElementById("root")!).render(
               </GuestOnly>
             }
           />
-          <Route path="/profile" element={<Profile />} />
-          <Route path="/judol" element={<Judol />} />
+          <Route
+            path="/profile"
+            element={
+              <RequireAuth>
+                <Profile />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/judol"
+            element={
+              <RequireAuth>
+                <Judol />
+              </RequireAuth>
+            }
+          />
         </Routes>
       </BrowserRouter>
       <Toaster />
